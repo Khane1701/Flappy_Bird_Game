@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" uid="uid://b2im3xg3wcnkw" path="res://assets/flappy_bird_assets/bird2.png" id="3_bdh3x"]
 [ext_resource type="Texture2D" uid="uid://dyuu13acib4rl" path="res://assets/flappy_bird_assets/bird3.png" id="4_jggmu"]
 
+[ext_resource type="Script" path="res://scripts/lives.gd" id="5_lives"]
+[ext_resource type="Script" path="res://scripts/gun.gd" id="6_gun"]
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_ue8j2"]
 animations = [{
 "frames": [{
@@ -36,3 +39,10 @@ animation = &"flying"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1105267043]
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_knq33")
+
+[node name="lives" type="Node" parent="."]
+script = ExtResource("5_lives")
+
+[node name="gun" type="Marker2D" parent="."]
+position = Vector2(40, 0)
+script = ExtResource("6_gun")

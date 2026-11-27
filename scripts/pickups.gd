@@ -1,0 +1,43 @@
+extends Node2D
+
+# Spawns falling pickups on a timer and as enemy drops. Effects are applied by whoever
+# listens to `collected` (main.gd), so new kinds only need an entry here and a case there.
+
+signal collected(kind)
+
+@export var pickup_scene : PackedScene
+@export var spawn_delay : float = 8.0
+@export var drop_chance : float = 0.25
+const KINDS = {
+	"rapid_fire": Color(1, 0.85, 0.2),
+	"extra_life": Color(1, 0.4, 0.6),
+}
+
+var _timer : Timer
+
+func _ready():
+	_timer = Timer.new()
+	_timer.wait_time = spawn_delay
+	_timer.timeout.connect(func(): spawn(Vector2(randf_range(0.4, 1.0) * get_viewport_rect().size.x, -30)))
+	add_child(_timer)
+
+func reset():
+	_timer.stop()
+	for c in get_children():
+		if c is not Timer:
+			c.queue_free()
+
+func start():
+	_timer.start()
+
+func try_drop(pos: Vector2):
+	if randf() < drop_chance:
+		spawn(pos)
+
+func spawn(pos: Vector2):
+	var pickup = pickup_scene.instantiate()
+	pickup.position = pos
+	pickup.kind = KINDS.keys().pick_random()
+	pickup.modulate = KINDS[pickup.kind]
+	pickup.collected.connect(collected.emit)
+	add_child.call_deferred(pickup)

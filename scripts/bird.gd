@@ -16,6 +16,8 @@ func reset():
 	flying = false
 	position = START_POS
 	set_rotation(0)
+	$lives.reset()
+	$gun.reset()
 	
 	#Called every frame. 'delta' is the elapsed time since previous frame
 func _physics_process(delta):

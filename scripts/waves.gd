@@ -1,7 +1,8 @@
 extends Node2D
 
-# Space-invaders style formation: each wave flies in from the right, holds its slots,
-# bobs up and down together and shoots at the bird. Next wave starts when it's cleared.
+# Space Invaders, sideways. Each wave flies in from the right into a grid, then the grid
+# marches up and down in steps, creeping left at each turn. Only the front enemy of each
+# row shoots. Marching and firing speed up as the wave thins out. Next wave on clear.
 
 signal wave_started(number)
 signal enemy_killed(pos)
@@ -21,13 +22,19 @@ const WAVES = [
 const ROW_GAP : float = 90.0
 const COL_GAP : float = 90.0
 const RIGHT_MARGIN : float = 80.0
-const BOB : float = 80.0
-const BOB_SPEED : float = 1.2
+const MARCH_STEP : float = 16.0      # px per step
+const MARCH_RANGE : float = 80.0     # how far up/down before turning
+const ADVANCE : float = 20.0         # px left at each turn
+const STEP_TIME : Vector2 = Vector2(0.08, 0.5)   # (wave nearly dead, wave full)
+const FIRE_SPEEDUP : float = 0.4     # fire delay multiplier when one enemy is left
 const NEXT_WAVE_DELAY : float = 1.5
 
 var wave : int = 0
 var alive : int = 0
-var _t : float = 0.0
+var _total : int = 0
+var _cfg : Dictionary
+var _dir : float = 1.0
+var _step_left : float = 0.0
 var _fire_timer : Timer
 var _next_timer : Timer
 
@@ -42,15 +49,10 @@ func _make_timer(cb: Callable) -> Timer:
 	add_child(t)
 	return t
 
-func _process(delta):
-	_t += delta
-	position.y = sin(_t * BOB_SPEED) * BOB
-
 func reset():
 	wave = 0
 	alive = 0
-	_t = 0.0
-	position.y = 0
+	position = Vector2.ZERO
 	_fire_timer.stop()
 	_next_timer.stop()
 	for c in get_children():
@@ -58,22 +60,42 @@ func reset():
 			c.queue_free()
 
 func start_next_wave():
-	var cfg = WAVES[min(wave, WAVES.size() - 1)]
+	_cfg = WAVES[min(wave, WAVES.size() - 1)]
 	var extra_hp = max(0, wave - WAVES.size() + 1)
 	var width = get_viewport_rect().size.x
 	wave += 1
+	position = Vector2.ZERO
+	_dir = 1.0
 	wave_started.emit(wave)
-	for c in cfg.cols:
-		for r in cfg.rows:
+	for c in _cfg.cols:
+		for r in _cfg.rows:
 			var e = enemy_scene.instantiate()
-			e.slot = Vector2(width - RIGHT_MARGIN - c * COL_GAP, play_height / 2 + (r - (cfg.rows - 1) / 2.0) * ROW_GAP)
-			e.position = e.slot + Vector2(width / 2, 0)
-			e.hp = cfg.hp + extra_hp
+			e.row = r
+			e.slot = Vector2(width - RIGHT_MARGIN - c * COL_GAP, play_height / 2 + (r - (_cfg.rows - 1) / 2.0) * ROW_GAP)
+			e.position = e.slot + Vector2(width / 2 + c * COL_GAP, 0)
+			e.hp = _cfg.hp + extra_hp
 			e.hit.connect(bird_hit.emit)
 			e.killed.connect(_on_enemy_killed)
 			add_child.call_deferred(e)
-			alive += 1
-	_fire_timer.start(cfg.fire_delay)
+	alive = _cfg.rows * _cfg.cols
+	_total = alive
+	_fire_timer.start(_cfg.fire_delay)
+
+func _physics_process(delta):
+	if alive <= 0:
+		return
+	_step_left -= delta
+	if _step_left > 0.0:
+		return
+	_step_left = lerp(STEP_TIME.x, STEP_TIME.y, _strength())
+	position.y += _dir * MARCH_STEP
+	if abs(position.y) >= MARCH_RANGE:
+		_dir = -_dir
+		position.x -= ADVANCE
+
+# 1.0 with a full wave, approaching 0.0 as it's cleared.
+func _strength() -> float:
+	return float(alive - 1) / max(1, _total - 1)
 
 func _on_enemy_killed(pos: Vector2):
 	alive -= 1
@@ -82,7 +104,14 @@ func _on_enemy_killed(pos: Vector2):
 		_fire_timer.stop()
 		_next_timer.start(NEXT_WAVE_DELAY)
 
+# Like the bottom row in Space Invaders: only the front (leftmost) enemy of each row fires.
 func _on_fire_timer():
-	var shooters = get_children().filter(func(c): return c is not Timer and c.arrived and not c.is_queued_for_deletion())
-	if shooters:
-		fire.emit(shooters.pick_random().global_position)
+	var front = {}
+	for e in get_children():
+		if e is Timer or not e.arrived or e.is_queued_for_deletion():
+			continue
+		if not front.has(e.row) or e.position.x < front[e.row].position.x:
+			front[e.row] = e
+	if front:
+		fire.emit(front.values().pick_random().global_position)
+	_fire_timer.wait_time = _cfg.fire_delay * lerp(FIRE_SPEEDUP, 1.0, _strength())
