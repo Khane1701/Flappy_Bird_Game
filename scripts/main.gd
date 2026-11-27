@@ -5,7 +5,6 @@ enum Mode { CLASSIC, SHOOTER }
 
 @export var pipe_scene : PackedScene
 @export var laser_scene : PackedScene
-@export var enemy_scene : PackedScene
 @export var pickup_scene : PackedScene
 @export var shooter_intro : PackedStringArray = [
 	"...",
@@ -28,7 +27,7 @@ const PIPE_RANGE : int = 200
 # Shooter tuning
 const FIRE_DELAY : float = 0.35       # seconds between lasers
 const MIN_FIRE_DELAY : float = 0.08
-const PIPE_BREAK_SCORE : int = 10     # lasers break pipes from this score on
+const ENEMY_LASER_SPEED : float = 450.0
 const PICKUP_DROP_CHANCE : float = 0.25
 const PICKUP_KINDS : Array[String] = ["rapid_fire"]
 
@@ -36,6 +35,7 @@ const PICKUP_KINDS : Array[String] = ["rapid_fire"]
 func _ready():
 	screen_size = Vector2i(get_viewport().get_visible_rect().size)
 	ground_height = $ground.get_node("Sprite2D").texture.get_height()
+	$waves.play_height = screen_size.y - ground_height
 	new_game()
 
 func new_game():
@@ -49,6 +49,8 @@ func new_game():
 	for e in $entities.get_children():
 		e.queue_free()
 	$entities.process_mode = Node.PROCESS_MODE_INHERIT
+	$waves.reset()
+	$waves.process_mode = Node.PROCESS_MODE_INHERIT
 	$shoot_timer.wait_time = FIRE_DELAY
 	generate_pipes()
 	$bird.reset()
@@ -71,11 +73,11 @@ func start_game():
 	$pipe_timer.start()
 	if mode == Mode.SHOOTER:
 		$shoot_timer.start()
-		$enemy_timer.start()
 		$pickup_timer.start()
+		$waves.start_next_wave()
 
 
-func _process(delta):
+func _physics_process(_delta):
 	if game_running:
 		scroll += SCROLL_SPEED
 		if scroll >= screen_size.x:
@@ -93,7 +95,7 @@ func generate_pipes():
 	var pipe = pipe_scene.instantiate()
 	pipe.position.x = screen_size.x + PIPE_DELAY
 	pipe.position.y = (screen_size.y - ground_height) / 2 + randi_range(-PIPE_RANGE, PIPE_RANGE)
-	pipe.breakable = mode == Mode.SHOOTER and score >= PIPE_BREAK_SCORE
+	pipe.breakable = mode == Mode.SHOOTER
 	pipe.hit.connect(bird_hit)
 	pipe.scored.connect(scored)
 	add_child(pipe)
@@ -113,9 +115,10 @@ func stop_game():
 	game_over = true
 	game_running = false
 	$bird.flying = false
-	for t in [$pipe_timer, $shoot_timer, $enemy_timer, $pickup_timer]:
+	for t in [$pipe_timer, $shoot_timer, $pickup_timer]:
 		t.stop()
 	$entities.process_mode = Node.PROCESS_MODE_DISABLED
+	$waves.process_mode = Node.PROCESS_MODE_DISABLED
 	if mode == Mode.CLASSIC:
 		mode = Mode.SHOOTER
 		$dialogue.play(shooter_intro)
@@ -147,13 +150,19 @@ func spawn(scene: PackedScene, pos: Vector2) -> Node:
 func _on_shoot_timer_timeout():
 	spawn(laser_scene, $bird.position + Vector2(40, 0))
 
-func _on_enemy_timer_timeout():
-	var y = randf_range(100, screen_size.y - ground_height - 100)
-	var enemy = spawn(enemy_scene, Vector2(screen_size.x + 50, y))
-	enemy.hit.connect(bird_hit)
-	enemy.killed.connect(_on_enemy_killed)
+func _on_waves_fire(pos: Vector2):
+	var laser = spawn(laser_scene, pos)
+	laser.hostile = true
+	laser.velocity = Vector2(-ENEMY_LASER_SPEED, 0)
+	laser.modulate = Color(0.5, 1, 0.4)
+	laser.hit.connect(bird_hit)
 
-func _on_enemy_killed(pos: Vector2):
+func _on_waves_wave_started(number: int):
+	$wave_label.text = "WAVE %d" % number
+	$wave_label.modulate.a = 1.0
+	create_tween().tween_property($wave_label, "modulate:a", 0.0, 1.0).set_delay(1.0)
+
+func _on_waves_enemy_killed(pos: Vector2):
 	scored()
 	if randf() < PICKUP_DROP_CHANCE:
 		spawn_pickup(pos)

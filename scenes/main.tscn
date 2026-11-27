@@ -10,12 +10,12 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="8_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="9_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue.tscn" id="10_dialogue"]
+[ext_resource type="Script" path="res://scripts/waves.gd" id="11_waves"]
 
 [node name="main" type="Node" unique_id=1906587433]
 script = ExtResource("1_sugp2")
 pipe_scene = ExtResource("2_tbgi4")
 laser_scene = ExtResource("7_laser")
-enemy_scene = ExtResource("8_enemy")
 pickup_scene = ExtResource("9_pickup")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=182670415]
@@ -23,6 +23,10 @@ texture = ExtResource("1_ig7tw")
 offset = Vector2(432, 384)
 
 [node name="entities" type="Node2D" parent="."]
+
+[node name="waves" type="Node2D" parent="."]
+script = ExtResource("11_waves")
+enemy_scene = ExtResource("8_enemy")
 
 [node name="bird" parent="." unique_id=745893544 instance=ExtResource("3_jyhfs")]
 
@@ -49,11 +53,18 @@ text = "0"
 [node name="shoot_timer" type="Timer" parent="."]
 wait_time = 0.35
 
-[node name="enemy_timer" type="Timer" parent="."]
-wait_time = 2.5
-
 [node name="pickup_timer" type="Timer" parent="."]
 wait_time = 8.0
+
+[node name="wave_label" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+z_index = 1
+offset_top = 120.0
+offset_right = 864.0
+offset_bottom = 180.0
+theme_override_font_sizes/font_size = 48
+text = "WAVE 1"
+horizontal_alignment = 1
 
 [node name="dialogue" parent="." instance=ExtResource("10_dialogue")]
 
@@ -61,5 +72,8 @@ wait_time = 8.0
 [connection signal="timeout" from="pipe_timer" to="." method="_on_pipe_timer_timeout"]
 [connection signal="restart" from="game_over" to="." method="_on_game_over_restart"]
 [connection signal="timeout" from="shoot_timer" to="." method="_on_shoot_timer_timeout"]
-[connection signal="timeout" from="enemy_timer" to="." method="_on_enemy_timer_timeout"]
 [connection signal="timeout" from="pickup_timer" to="." method="_on_pickup_timer_timeout"]
+[connection signal="fire" from="waves" to="." method="_on_waves_fire"]
+[connection signal="wave_started" from="waves" to="." method="_on_waves_wave_started"]
+[connection signal="enemy_killed" from="waves" to="." method="_on_waves_enemy_killed"]
+[connection signal="bird_hit" from="waves" to="." method="bird_hit"]

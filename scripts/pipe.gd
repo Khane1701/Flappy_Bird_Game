@@ -18,3 +18,6 @@ func take_hit():
 	hp -= 1
 	if hp <= 0:
 		queue_free()
+	else:
+		modulate = Color.WHITE * 2.0
+		create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)

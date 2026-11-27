@@ -1,30 +1,27 @@
 extends Area2D
 
 signal hit           # touched the bird
-signal killed(pos)   # destroyed by lasers
+signal killed(pos)   # destroyed by lasers (global position)
 
 @export var hp : int = 1
-@export var speed : float = 250.0
-@export var wobble : float = 60.0
+@export var speed : float = 300.0
 
-var _t : float = 0.0
-var _base_y : float
-
-func _ready():
-	_base_y = position.y
+var slot : Vector2      # formation position it flies in to and holds
+var arrived : bool = false
 
 func _physics_process(delta):
-	_t += delta
-	position.x -= speed * delta
-	position.y = _base_y + sin(_t * 3.0) * wobble
-	if position.x < -100:
-		queue_free()
+	if not arrived:
+		position = position.move_toward(slot, speed * delta)
+		arrived = position == slot
 
 func take_hit():
 	hp -= 1
 	if hp <= 0:
-		killed.emit(position)
+		killed.emit(global_position)
 		queue_free()
+	else:
+		modulate = Color.WHITE * 2.0
+		create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)
 
 func _on_body_entered(_body):
 	hit.emit()
