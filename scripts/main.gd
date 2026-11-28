@@ -5,21 +5,15 @@ extends Node
 #   bird (+ lives, gun)             player
 #   hud, game_over, dialogue        UI
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
+# Tuning, text and audio paths live in res://config.gd.
 # CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good.
 
 enum Mode { CLASSIC, SHOOTER }
 enum State { READY, PLAYING, DIALOGUE, DEAD }
 
-@export var shooter_intro : PackedStringArray = [
-	"...",
-	"This is boring.",
-	"Why should I avoid pipes?",
-	"I have LASERS.",
-]
-
 const HINTS = {
-	Mode.CLASSIC: "Space / Click to flap",
-	Mode.SHOOTER: "Space / Click to flap\nLasers fire automatically",
+	Mode.CLASSIC: Config.HINT_CLASSIC,
+	Mode.SHOOTER: Config.HINT_SHOOTER,
 }
 
 var mode : Mode = Mode.CLASSIC
@@ -37,9 +31,9 @@ func _ready():
 	$waves.play_height = ground_top
 	$pickups.play_height = ground_top
 
-	$pipes.scored.connect(add_score.bind(1))
+	$pipes.scored.connect(add_score.bind(Config.POINTS_PIPE))
 	$pickups.collected.connect(_on_pickup_collected)
-	$waves.wave_started.connect(func(n): $hud.banner("WAVE %d" % n))
+	$waves.wave_started.connect(func(n): $hud.banner(Config.WAVE_BANNER % n))
 	$waves.enemy_killed.connect(_on_enemy_killed)
 	$waves.fire.connect($lasers.fire_enemy)
 	bird.hurt.connect(damage)
@@ -58,9 +52,21 @@ func set_state(new_state: State):
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
 	$hud.show_lives(mode == Mode.SHOOTER)
 	$game_over.visible = state == State.DEAD
+	_update_music()
+
+func _update_music():
+	match state:
+		State.DIALOGUE:
+			Audio.music("dialogue")
+		State.DEAD:
+			Audio.music("game_over")
+		_:
+			Audio.music("classic" if mode == Mode.CLASSIC else "shooter")
 
 func new_game():
 	scroll = 0
+	$ground.position.x = 0
+	$ground.reset_physics_interpolation()
 	add_score(-score)
 	for s in systems:
 		s.reset()
@@ -81,15 +87,17 @@ func end_run():
 	if state != State.PLAYING:
 		return
 	bird.flying = false
+	Audio.play("death")
 	if mode == Mode.SHOOTER:
 		set_state(State.DEAD)
+		Audio.play("game_over")
 		return
 	set_state(State.DIALOGUE)
 	for i in 90:   # let the bird land first (up to 1.5s)
 		if not bird.falling:
 			break
 		await get_tree().physics_frame
-	$dialogue.play(shooter_intro, bird.position)
+	$dialogue.play(Config.INTRO_DIALOGUE, bird.position)
 	await $dialogue.finished
 	mode = Mode.SHOOTER
 	new_game()
@@ -107,7 +115,11 @@ func _unhandled_input(event):
 
 func _physics_process(_delta):
 	if state == State.PLAYING:
-		scroll = (scroll + $pipes.scroll_speed) % int(screen_size.x)
+		scroll += Config.SCROLL_SPEED
+		if scroll >= int(screen_size.x):
+			scroll -= int(screen_size.x)
+			$ground.position.x = -scroll
+			$ground.reset_physics_interpolation()   # wrap, don't slide back
 		$ground.position.x = -scroll
 
 func add_score(points: int):
@@ -149,14 +161,14 @@ func _on_ground_hit():
 	end_run()
 
 func _on_enemy_killed(pos: Vector2):
-	add_score(1)
+	add_score(Config.POINTS_ENEMY)
 	$pickups.try_drop(pos)
 
-# Add new pickup effects here, and the kind + color + letter in pickups.gd.
+# Add new pickup effects here, and the kind's look in config.gd PICKUPS.
 func _on_pickup_collected(kind: String):
 	match kind:
 		"rapid_fire":
-			bird.get_node("gun").speed_up(0.75)
+			bird.get_node("gun").speed_up(Config.RAPID_FIRE_FACTOR)
 		"extra_life":
 			bird.get_node("lives").add()
 		_:

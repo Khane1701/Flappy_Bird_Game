@@ -5,15 +5,12 @@ extends Node
 signal changed(lives)
 signal died
 
-@export var max_lives : int = 3
-@export var invuln_time : float = 1.5
-
 var lives : int
 var invulnerable : bool = false
 var _blink : Tween
 
 func reset():
-	lives = max_lives
+	lives = Config.LIVES
 	_end_invuln()
 	changed.emit(lives)
 
@@ -29,8 +26,9 @@ func hit():
 	if lives <= 0:
 		died.emit()
 		return
+	Audio.play("hurt")
 	invulnerable = true
-	_blink = create_tween().set_loops(int(invuln_time / 0.2))
+	_blink = create_tween().set_loops(int(Config.INVULN_TIME / 0.2))
 	_blink.tween_property(get_parent(), "modulate:a", 0.3, 0.1)
 	_blink.tween_property(get_parent(), "modulate:a", 1.0, 0.1)
 	_blink.finished.connect(_end_invuln)

@@ -4,20 +4,18 @@ extends Node2D
 # player lasers hit shootables (pipes, enemies); enemy lasers are hazards blocked by solids (pipes).
 
 @export var laser_scene : PackedScene
-@export var player_speed : float = 900.0
-@export var enemy_speed : float = 450.0
-@export var player_color : Color = Color(1, 0.3, 0.3)
-@export var enemy_color : Color = Color(1, 0.75, 0.1)
 
 func reset():
 	for c in get_children():
 		c.queue_free()
 
 func fire_player(pos: Vector2):
-	_fire(pos, Vector2(player_speed, 0), Layers.PLAYER_BULLET, Layers.SHOOTABLE, player_color)
+	_fire(pos, Vector2(Config.PLAYER_LASER_SPEED, 0), Layers.PLAYER_BULLET, Layers.SHOOTABLE, Config.PLAYER_LASER_COLOR)
+	Audio.play("shoot")
 
 func fire_enemy(pos: Vector2):
-	_fire(pos, Vector2(-enemy_speed, 0), Layers.HAZARD, Layers.SOLID, enemy_color)
+	_fire(pos, Vector2(-Config.ENEMY_LASER_SPEED, 0), Layers.HAZARD, Layers.SOLID, Config.ENEMY_LASER_COLOR)
+	Audio.play("enemy_shoot")
 
 # Deferred add: lasers are often fired from inside physics callbacks.
 func _fire(pos: Vector2, velocity: Vector2, layer: int, mask: int, color: Color):

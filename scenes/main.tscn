@@ -21,6 +21,7 @@ script = ExtResource("1_sugp2")
 
 [node name="camera" type="Camera2D" parent="."]
 anchor_mode = 0
+process_callback = 0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=182670415]
 texture = ExtResource("1_ig7tw")

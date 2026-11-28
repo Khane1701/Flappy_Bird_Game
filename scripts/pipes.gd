@@ -5,17 +5,14 @@ extends Node2D
 signal scored
 
 @export var pipe_scene : PackedScene
-@export var spawn_delay : float = 1.5
-@export var scroll_speed : int = 4   # px per physics tick
 const SPAWN_OFFSET : int = 100
-const GAP_RANGE : int = 200
 
 var center_y : float = 384.0   # set by main: middle of the play area
 var _timer : Timer
 
 func _ready():
 	_timer = Timer.new()
-	_timer.wait_time = spawn_delay
+	_timer.wait_time = Config.PIPE_SPAWN_DELAY
 	_timer.timeout.connect(spawn)
 	add_child(_timer)
 
@@ -30,7 +27,7 @@ func start():
 
 func spawn():
 	var pipe = pipe_scene.instantiate()
-	pipe.position = Vector2(get_viewport_rect().size.x + SPAWN_OFFSET, center_y + randi_range(-GAP_RANGE, GAP_RANGE))
+	pipe.position = Vector2(get_viewport_rect().size.x + SPAWN_OFFSET, center_y + randi_range(-Config.PIPE_GAP_RANGE, Config.PIPE_GAP_RANGE))
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
 
@@ -40,6 +37,6 @@ func _physics_process(_delta):
 	for p in get_children():
 		if p is Timer:
 			continue
-		p.position.x -= scroll_speed
+		p.position.x -= Config.SCROLL_SPEED
 		if p.position.x < -100:
 			p.queue_free()
