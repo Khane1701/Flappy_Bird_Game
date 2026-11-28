@@ -1,12 +1,13 @@
 extends Node
 
 # Glue: game mode, state, score and damage rules. Each system is its own node:
-#   pipes, pickups, waves, lasers   world systems with reset() / start(), frozen outside PLAYING
+#   pipes, pickups, waves, lasers, combo   world systems with reset(), frozen outside PLAYING
 #   bird (+ lives, gun)             player
 #   hud, game_over, dialogue        UI
 #   quips                           bird one-liners during play (built in code, see quips.gd)
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
 # Tuning, text and audio paths live in res://config.gd.
+# Best scores are saved per mode (save.gd).
 # CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good.
 
 enum Mode { CLASSIC, SHOOTER }
@@ -16,6 +17,7 @@ const HINTS = {
 	Mode.CLASSIC: Config.HINT_CLASSIC,
 	Mode.SHOOTER: Config.HINT_SHOOTER,
 }
+const SAVE_KEYS = {Mode.CLASSIC: "classic", Mode.SHOOTER: "shooter"}
 
 var mode : Mode = Mode.CLASSIC
 var state : State = State.READY
@@ -27,6 +29,7 @@ var retries : int = 0
 @onready var bird = $bird
 @onready var systems : Array[Node] = [$pipes, $pickups, $waves, $lasers]
 var quips = preload("res://scripts/quips.gd").new()
+var combo = preload("res://scripts/combo.gd").new()
 
 func _ready():
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
@@ -37,12 +40,16 @@ func _ready():
 	$waves.target = bird
 	quips.follow = bird
 	add_child(quips)
+	add_child(combo)
+	systems.append(combo)
 
 	$pipes.scored.connect(_on_pipe_scored)
 	$pickups.collected.connect(_on_pickup_collected)
 	$waves.wave_started.connect(_on_wave_started)
 	$waves.enemy_killed.connect(_on_enemy_killed)
 	$waves.fire.connect($lasers.fire_enemy)
+	$waves.boss_hp.connect($hud.set_boss)
+	combo.changed.connect(_on_combo_changed)
 	bird.hurt.connect(damage)
 	bird.get_node("gun").fired.connect($lasers.fire_player)
 	bird.get_node("lives").changed.connect($hud.set_lives)
@@ -58,6 +65,7 @@ func set_state(new_state: State):
 		s.process_mode = Node.PROCESS_MODE_INHERIT if state == State.PLAYING else Node.PROCESS_MODE_DISABLED
 	bird.get_node("gun").enabled = state == State.PLAYING and mode == Mode.SHOOTER
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
+	$hud.show_best(Save.best(SAVE_KEYS[mode]) if state == State.READY else 0)
 	$hud.show_lives(mode == Mode.SHOOTER)
 	$game_over.visible = state == State.DEAD
 	_update_music()
@@ -78,6 +86,7 @@ func new_game():
 	add_score(-score)
 	for s in systems:
 		s.reset()
+	$hud.set_boss("", 0, 1)
 	bird.reset()
 	quips.clear()
 	$pipes.spawn()
@@ -98,10 +107,14 @@ func end_run():
 		return
 	bird.flying = false
 	Audio.play("death")
+	var best_before = Save.best(SAVE_KEYS[mode])
+	var new_best = Save.submit(SAVE_KEYS[mode], score)
 	if mode == Mode.SHOOTER:
+		$game_over.show_result(score, max(score, best_before), new_best)
 		set_state(State.DEAD)
 		Audio.play("game_over")
-		quips.event("death", score)
+		if not (new_best and quips.event("best")):
+			quips.event("death", score)
 		return
 	quips.clear()
 	set_state(State.DIALOGUE)
@@ -159,6 +172,7 @@ func damage():
 		die()
 	else:
 		var lives = bird.get_node("lives")
+		combo.break_chain()
 		lives.hit()
 		if lives.lives > 0:
 			quips.event("hurt", lives.lives)
@@ -182,18 +196,37 @@ func _on_pipe_scored():
 	if mode == Mode.CLASSIC:
 		add_score(Config.POINTS_PIPE)
 
-func _on_enemy_killed(pos: Vector2):
-	add_score(Config.POINTS_ENEMY)
-	$pickups.try_drop(pos)
+# Points x combo multiplier. Bosses (type has `attacks`) also drop `drops` pickups and shake.
+func _on_enemy_killed(pos: Vector2, type: Dictionary):
+	var mult = combo.kill()
+	var points = type.get("points", Config.POINTS_ENEMY) * mult
+	add_score(points)
+	if mult > 1 or points > Config.POINTS_ENEMY:
+		Fx.float_text($pickups, pos, "+%d" % points, Config.COMBO_COLOR)
+	if type.has("attacks"):
+		Fx.shake($camera, 24.0, 0.5)
+		quips.event("boss_down", type.name)
+		for i in type.get("drops", 0):
+			$pickups.spawn(pos + Vector2(randf_range(-60, 20), randf_range(-80, 80)))
+	else:
+		$pickups.try_drop(pos)
+
+func _on_combo_changed(multiplier: int):
+	$hud.set_combo(multiplier)
+	quips.event("combo", multiplier)
 
 # Pickup effects live in scripts/powerups.gd; their settings in config.gd PICKUPS.
 func _on_pickup_collected(kind: String):
 	bird.get_node("powerups").apply(kind)
 	quips.event("pickup", kind)
 
-func _on_wave_started(n: int):
-	$hud.banner(Config.WAVE_BANNER % n)
-	quips.event("wave", n)
+func _on_wave_started(n: int, boss_name: String):
+	if boss_name != "":
+		$hud.banner(Config.BOSS_BANNER % boss_name)
+		quips.event("boss", boss_name)
+	else:
+		$hud.banner(Config.WAVE_BANNER % n)
+		quips.event("wave", n)
 
 func _on_retry():
 	retries += 1

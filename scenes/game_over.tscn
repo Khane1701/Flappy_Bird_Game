@@ -24,9 +24,9 @@ horizontal_alignment = 1
 
 [node name="retry_button" type="Button" parent="." unique_id=479065513]
 offset_left = 342.0
-offset_top = 350.0
+offset_top = 410.0
 offset_right = 502.0
-offset_bottom = 413.0
+offset_bottom = 473.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxTexture_ue8j2")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_ue8j2")
@@ -36,14 +36,26 @@ theme_override_styles/focus = SubResource("StyleBoxTexture_ue8j2")
 [node name="hint" type="Label" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 430.0
-offset_bottom = 470.0
+offset_top = 490.0
+offset_bottom = 530.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
 text = "Space / Click to retry"
+horizontal_alignment = 1
+
+[node name="result" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 320.0
+offset_bottom = 400.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
 [connection signal="pressed" from="retry_button" to="." method="_on_retry_button_pressed"]

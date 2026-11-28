@@ -18,6 +18,11 @@ const HINT_SHOOTER = ""
 const WAVE_BANNER = "WAVE %d"
 const GAME_OVER_TITLE = "GAME OVER"
 const RETRY_HINT = "Press Space/Tap to retry"
+const SCORE_TEXT = "SCORE %d"
+const BEST_TEXT = "BEST %d"
+const NEW_BEST_TEXT = "NEW BEST!"
+const COMBO_TEXT = "x%d COMBO"
+const BOSS_BANNER = "WARNING\n%s"
 
 # Quips: short lines the bird says in a small bubble, without pausing the game.
 #   at       key -> line, always said when the event fires with that key
@@ -33,6 +38,10 @@ const RETRY_HINT = "Press Space/Tap to retry"
 #   hurt            lives left
 #   death           final score
 #   pickup          pickup name from PICKUPS
+#   combo           combo multiplier reached
+#   boss            boss name, when its wave starts
+#   boss_down       boss name, when it dies
+#   best            new best score, said instead of a death line
 const QUIPS = {
 	"pipes": {at = {3: "Wow. Pipes.", 8: "Still pipes.", 15: ["Okay, I get it.", "Pipes."]}},
 	"kills":
@@ -70,6 +79,10 @@ const QUIPS = {
 		lines = ["That was your fault.", "My feathers...", "I blame the controls.", "Ow."]
 	},
 	"pickup": {at = {"extra_life": "Spare bird!"}, chance = 0.2, lines = ["Ooh, shiny.", "Mine!", "Yoink."]},
+	"combo": {at = {3: "I'm on fire!", 5: "MAXIMUM BIRD."}},
+	"boss": {interrupt = true, lines = ["That's a big one.", ["Oh no.", "Oh no no no."], "Is that... my landlord?"]},
+	"boss_down": {interrupt = true, lines = ["Who's the boss now?", "Big bird wins.", "And STAY down."]},
+	"best": {interrupt = true, lines = ["New record. Obviously.", "Frame that score.", "Told you I'm good."]},
 }
 const QUIP_TIME: float = 1.4  # seconds a line stays after it finishes typing
 const QUIP_COOLDOWN: float = 4.0  # random lines wait this long after any quip
@@ -166,7 +179,17 @@ const PIPE_BREAK_PARTICLES: int = 70
 # --- Score ------------------------------------------------------------------
 
 const POINTS_PIPE: int = 1  # classic mode only
-const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills
+const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills; ENEMY_TYPES / BOSSES can set `points`
+
+# Best score per mode. On web, user:// is the browser's IndexedDB, so it survives reloads.
+const SAVE_PATH = "user://save.cfg"
+
+# Combo (shooter): kills less than COMBO_TIME apart chain up. Every COMBO_STEP kills in a chain
+# the score multiplier goes up by 1, up to COMBO_MAX. Getting hurt or waiting too long resets it.
+const COMBO_TIME: float = 2.0
+const COMBO_STEP: int = 4
+const COMBO_MAX: int = 5
+const COMBO_COLOR: Color = Color(1, 0.85, 0.2)  # combo label and "+N" popups
 
 # --- Waves (Space Invaders, sideways) ---------------------------------------
 
@@ -196,15 +219,70 @@ const ENEMY_TYPES = {
 		gun = {delay = [1.8, 3.0], shots = [-12.0, 0.0, 12.0], aim = true, speed = 380.0},
 	},
 }
-# `rows` = enemy type per row, top to bottom. After the last wave it repeats with +1 hp per wave.
+# Waves 1..WAVES.size() are hand-made: `rows` = enemy type per row, top to bottom.
+# After them, waves are generated from WAVE_GEN and get harder every wave.
+# Every BOSS_EVERY-th wave is a boss fight instead (BOSSES, in BOSS_ORDER, repeating).
 const WAVES = [
 	{rows = ["grunt", "grunt", "grunt"], cols = 1, fire_delay = 2.0},
 	{rows = ["grunt", "tank", "tank", "grunt"], cols = 2, fire_delay = 1.6},
 	{rows = ["diver", "grunt", "grunt", "diver"], cols = 2, fire_delay = 1.6},
-	{rows = ["tank", "grunt", "gunner", "grunt", "tank"], cols = 2, fire_delay = 1.3},
-	{rows = ["diver", "tank", "brute", "tank", "diver"], cols = 2, fire_delay = 1.2},
-	{rows = ["brute", "gunner", "diver", "gunner", "brute"], cols = 3, fire_delay = 1.0},
 ]
+# Generated waves. `level` = waves past the hand-made ones (1, 2, 3...).
+#   types           weight of each enemy type; rows are rolled for the top half and mirrored
+#   rows / cols     [start, max]; +1 every `rows_every` / `cols_every` levels
+#   fire_delay      [start, min] formation fire delay; multiplied by fire_decay each level
+#   bullet_speedup  enemy bullets +this much speed per level (1.0 = Config speed), up to bullet_max
+#   hp_every        every enemy gets +1 hp every this many levels
+const WAVE_GEN = {
+	types = {"grunt": 4.0, "tank": 3.0, "diver": 2.0, "gunner": 1.5, "brute": 1.0},
+	rows = [4, 6],
+	rows_every = 2,
+	cols = [2, 4],
+	cols_every = 3,
+	fire_delay = [1.4, 0.55],
+	fire_decay = 0.92,
+	bullet_speedup = 0.04,
+	bullet_max = 1.5,
+	hp_every = 4,
+}
+const BOSS_EVERY: int = 5
+const BOSS_ORDER = ["mothership"]
+
+# A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
+# its `attacks` in order, waiting `pause` [min, max] s between them.
+# Below `rage_at` of its hp it turns `rage_tint` and attacks `rage_speedup` x faster.
+# Each time it comes back its hp is multiplied by `hp_growth`. `drops` = guaranteed pickups.
+#   spread   one volley: `shots` angles (aimed at the bird if `aim`)
+#   burst    `count` aimed shots, `interval` s apart
+#   spiral   `count` shots, `interval` s apart, angle going from `from` by `step` degrees
+#   summon   `count` enemies of `type` join the fight (never more than `max_minions` alive)
+const BOSSES = {
+	"mothership":
+	{
+		name = "MOTHERSHIP",
+		hp = 40,
+		hp_growth = 1.5,
+		points = 20,
+		drops = 2,
+		tint = Color(1, 0.4, 0.35),
+		rage_tint = Color(1, 0.15, 0.6),
+		sprite = "",
+		scale = 3.0,
+		sweep_speed = 0.7,
+		sweep_range = 220.0,
+		pause = [0.7, 1.3],
+		rage_at = 0.5,
+		rage_speedup = 1.6,
+		max_minions = 4,
+		attacks =
+		[
+			{kind = "spread", shots = [-40.0, -20.0, 0.0, 20.0, 40.0], aim = false, speed = 360.0},
+			{kind = "burst", count = 5, interval = 0.15, speed = 520.0},
+			{kind = "summon", type = "diver", count = 2},
+			{kind = "spiral", count = 14, interval = 0.07, from = -65.0, step = 10.0, speed = 340.0},
+		],
+	},
+}
 const ROW_GAP: float = 90.0
 const COL_GAP: float = 90.0
 const RIGHT_MARGIN: float = 80.0

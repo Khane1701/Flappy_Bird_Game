@@ -102,6 +102,8 @@ func _dive(delta):
 		reset_physics_interpolation()
 
 func take_hit(damage: int = 1):
+	if hp <= 0:   # already dying (two hits in one frame)
+		return
 	hp -= damage
 	if hp <= 0:
 		Fx.burst(get_parent(), global_position, type.get("tint", Color.WHITE))

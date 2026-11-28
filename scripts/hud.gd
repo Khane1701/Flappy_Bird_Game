@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-# Score, lives icons, wave banner and the "how to play" hint. Display only.
+# Score, best, combo, lives icons, wave banner, boss hp bar and the "how to play" hint. Display only.
 
 const LIFE_ICON = preload("res://assets/flappy_bird_assets/bird1.png")
 
@@ -32,3 +32,21 @@ func set_status(text: String):
 func show_hint(text: String):
 	$hint.text = text
 	$hint.visible = text != ""
+
+func show_best(best: int):
+	$best.text = Config.BEST_TEXT % best
+	$best.visible = best > 0
+
+func set_combo(multiplier: int):
+	$combo.visible = multiplier > 1
+	$combo.text = Config.COMBO_TEXT % multiplier
+	$combo.pivot_offset = $combo.size / 2
+	$combo.scale = Vector2.ONE * 1.5
+	create_tween().tween_property($combo, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# Hidden when hp is 0.
+func set_boss(boss_name: String, hp: int, max_hp: int):
+	$boss.visible = hp > 0
+	$boss.max_value = max_hp
+	$boss.value = hp
+	$boss/name.text = boss_name

@@ -10,6 +10,11 @@ func _ready():
 	$hint.text = Config.RETRY_HINT
 	visibility_changed.connect(func(): _accept_at = Time.get_ticks_msec() + INPUT_DELAY_MS)
 
+func show_result(score: int, best: int, new_best: bool):
+	$result.text = (Config.SCORE_TEXT % score) + "    " + (Config.BEST_TEXT % best)
+	if new_best:
+		$result.text += "\n" + Config.NEW_BEST_TEXT
+
 func _on_retry_button_pressed():
 	restart.emit()
 

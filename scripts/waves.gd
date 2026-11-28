@@ -4,11 +4,15 @@ extends Node2D
 # sways up and down while creeping left. Only the front enemy of each row shoots.
 # Swaying, creeping and firing all speed up as the wave thins out.
 # Enemy types can also fire on their own or dive at the bird (see enemy.gd).
-# Wave layouts and tuning live in config.gd.
+# The first waves come from Config.WAVES, later ones are generated (Config.WAVE_GEN) and
+# get harder; every Config.BOSS_EVERY-th wave is a boss (boss.gd) instead of a grid.
 
-signal wave_started(number)
-signal enemy_killed(pos)
+signal wave_started(number, boss_name)   # boss_name is "" for normal waves
+signal enemy_killed(pos, type)           # type: the ENEMY_TYPES / BOSSES entry
+signal boss_hp(boss_name, hp, max_hp)
 signal fire(pos, velocity)
+
+const BOSS_SCRIPT = preload("res://scripts/boss.gd")
 
 @export var enemy_scene : PackedScene
 var play_height : float = 768.0   # set by main: top of the ground
@@ -49,33 +53,105 @@ func _snap_to_origin():
 	reset_physics_interpolation()
 
 func start_next_wave():
-	_cfg = Config.WAVES[min(wave, Config.WAVES.size() - 1)]
-	var extra_hp = max(0, wave - Config.WAVES.size() + 1)
+	wave += 1
+	_cfg = wave_config(wave)
+	_snap_to_origin()
+	alive = 0
+	if _cfg.has("boss"):
+		_spawn_boss()
+	else:
+		_spawn_grid()
+	_total = alive
+	wave_started.emit(wave, _cfg.boss.name if _cfg.has("boss") else "")
+	Audio.play("wave")
+
+# What wave `n` looks like:
+#   {boss = BOSSES entry, repeat = times it came before}, or
+#   {rows, cols, fire_delay, hp = extra hp, bullet = enemy bullet speed multiplier}
+static func wave_config(n: int) -> Dictionary:
+	if n % Config.BOSS_EVERY == 0:
+		var i = n / Config.BOSS_EVERY - 1
+		return {boss = Config.BOSSES[Config.BOSS_ORDER[i % Config.BOSS_ORDER.size()]], repeat = i / Config.BOSS_ORDER.size()}
+	if n <= Config.WAVES.size():
+		return Config.WAVES[n - 1].merged({hp = 0, bullet = 1.0})
+	var g : Dictionary = Config.WAVE_GEN
+	var level = n - Config.WAVES.size()
+	return {
+		rows = _random_rows(min(g.rows[1], g.rows[0] + (level - 1) / g.rows_every)),
+		cols = min(g.cols[1], g.cols[0] + (level - 1) / g.cols_every),
+		fire_delay = max(g.fire_delay[1], g.fire_delay[0] * pow(g.fire_decay, level - 1)),
+		hp = (level - 1) / g.hp_every,
+		bullet = min(g.bullet_max, 1.0 + g.bullet_speedup * level),
+	}
+
+# Rolls the top half by weight and mirrors it, so formations look designed.
+static func _random_rows(count: int) -> Array:
+	var half = []
+	for i in ceili(count / 2.0):
+		half.append(_weighted(Config.WAVE_GEN.types))
+	var rows = half.duplicate()
+	for i in range(count / 2 - 1, -1, -1):
+		rows.append(half[i])
+	return rows
+
+static func _weighted(weights: Dictionary) -> String:
+	var total = 0.0
+	for k in weights:
+		total += weights[k]
+	var r = randf() * total
+	for k in weights:
+		r -= weights[k]
+		if r <= 0.0:
+			return k
+	return weights.keys()[0]
+
+func _spawn_grid():
 	var width = get_viewport_rect().size.x
 	var rows : Array = _cfg.rows
-	wave += 1
-	_snap_to_origin()
-	wave_started.emit(wave)
-	Audio.play("wave")
 	for c in _cfg.cols:
 		for r in rows.size():
 			var type : Dictionary = Config.ENEMY_TYPES[rows[r]]
-			var e = enemy_scene.instantiate()
-			e.type = type
-			e.target = target
+			var slot = Vector2(width - Config.RIGHT_MARGIN - c * Config.COL_GAP, play_height / 2 + (r - (rows.size() - 1) / 2.0) * Config.ROW_GAP)
+			var e = _spawn(type, slot, slot + Vector2(width / 2 + c * Config.COL_GAP, 0), type.hp + _cfg.hp)
 			e.row = r
-			e.slot = Vector2(width - Config.RIGHT_MARGIN - c * Config.COL_GAP, play_height / 2 + (r - (rows.size() - 1) / 2.0) * Config.ROW_GAP)
-			e.position = e.slot + Vector2(width / 2 + c * Config.COL_GAP, 0)
-			e.hp = type.hp + extra_hp
-			e.killed.connect(_on_enemy_killed)
-			e.shoot.connect(fire.emit)
-			add_child.call_deferred(e)
-	alive = rows.size() * _cfg.cols
-	_total = alive
 	_fire_timer.start(_cfg.fire_delay)
 
+func _spawn_boss():
+	var b : Dictionary = _cfg.boss
+	var width = get_viewport_rect().size.x
+	var slot = Vector2(width - Config.RIGHT_MARGIN - 40, play_height / 2)
+	var e = enemy_scene.instantiate()
+	e.set_script(BOSS_SCRIPT)
+	_setup(e, b, slot, slot + Vector2(width / 2, 0), int(b.hp * pow(b.hp_growth, _cfg.repeat)))
+	e.hp_changed.connect(func(hp, max_hp): boss_hp.emit(b.name, hp, max_hp))
+	e.summon.connect(_on_summon.bind(b.get("max_minions", 4)))
+	boss_hp.emit(b.name, e.hp, e.hp)
+
+func _on_summon(type_name: String, count: int, from: Vector2, max_minions: int):
+	var width = get_viewport_rect().size.x
+	for i in min(count, max_minions - (alive - 1)):
+		var slot = Vector2(width - Config.RIGHT_MARGIN - Config.COL_GAP * randi_range(2, 3), randf_range(100, play_height - 100))
+		var type : Dictionary = Config.ENEMY_TYPES[type_name]
+		_spawn(type, slot, to_local(from), type.hp)
+
+func _spawn(type: Dictionary, slot: Vector2, from: Vector2, hp: int) -> Node:
+	var e = enemy_scene.instantiate()
+	_setup(e, type, slot, from, hp)
+	return e
+
+func _setup(e: Node, type: Dictionary, slot: Vector2, from: Vector2, hp: int):
+	e.type = type
+	e.target = target
+	e.slot = slot
+	e.position = from
+	e.hp = hp
+	e.killed.connect(_on_enemy_killed.bind(type))
+	e.shoot.connect(func(pos, vel): fire.emit(pos, vel * _cfg.get("bullet", 1.0)))
+	add_child.call_deferred(e)
+	alive += 1
+
 func _physics_process(delta):
-	if alive <= 0:
+	if alive <= 0 or _cfg.has("boss"):   # bosses move on their own
 		return
 	var speed = lerp(Config.MARCH_SPEED.x, Config.MARCH_SPEED.y, _strength())
 	_phase += speed * delta
@@ -86,9 +162,9 @@ func _physics_process(delta):
 func _strength() -> float:
 	return float(alive - 1) / max(1, _total - 1)
 
-func _on_enemy_killed(pos: Vector2):
+func _on_enemy_killed(pos: Vector2, type: Dictionary):
 	alive -= 1
-	enemy_killed.emit(pos)
+	enemy_killed.emit(pos, type)
 	if alive <= 0:
 		_fire_timer.stop()
 		_next_timer.start(Config.NEXT_WAVE_DELAY)
@@ -102,5 +178,5 @@ func _on_fire_timer():
 		if not front.has(e.row) or e.position.x < front[e.row].position.x:
 			front[e.row] = e
 	if front:
-		fire.emit(front.values().pick_random().global_position, Vector2.ZERO)
+		fire.emit(front.values().pick_random().global_position, Vector2.LEFT * Config.ENEMY_BULLET.speed * _cfg.bullet)
 	_fire_timer.wait_time = _cfg.fire_delay * lerp(Config.FIRE_SPEEDUP, 1.0, _strength())
