@@ -1,6 +1,6 @@
 extends Node2D
 
-# Spawns falling pickups on a timer and as enemy drops. Effects are applied by whoever
+# Spawns pickups that drift right to left, on a timer and as enemy drops. Effects are applied by whoever
 # listens to `collected` (main.gd), so new kinds only need an entry here and a case there.
 
 signal collected(kind)
@@ -13,12 +13,13 @@ const KINDS = {
 	"extra_life": Color(1, 0.4, 0.6),
 }
 
+var play_height : float = 768.0   # set by main: top of the ground
 var _timer : Timer
 
 func _ready():
 	_timer = Timer.new()
 	_timer.wait_time = spawn_delay
-	_timer.timeout.connect(func(): spawn(Vector2(randf_range(0.4, 1.0) * get_viewport_rect().size.x, -30)))
+	_timer.timeout.connect(func(): spawn(Vector2(get_viewport_rect().size.x + 30, randf_range(80, play_height - 80))))
 	add_child(_timer)
 
 func reset():

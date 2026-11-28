@@ -27,6 +27,7 @@ func _ready():
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
 	$pipes.center_y = ground_top / 2
 	$waves.play_height = ground_top
+	$pickups.play_height = ground_top
 	new_game()
 
 func new_game():
