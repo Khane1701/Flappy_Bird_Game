@@ -1,8 +1,7 @@
 extends Node2D
 
-# Spawns, scrolls and recycles pipes. Pipes block lasers and break after a few hits (pipe.gd).
+# Spawns, scrolls and recycles pipe pairs (pipe.tscn).
 
-signal hit
 signal scored
 
 @export var pipe_scene : PackedScene
@@ -32,7 +31,6 @@ func start():
 func spawn():
 	var pipe = pipe_scene.instantiate()
 	pipe.position = Vector2(get_viewport_rect().size.x + SPAWN_OFFSET, center_y + randi_range(-GAP_RANGE, GAP_RANGE))
-	pipe.hit.connect(hit.emit)
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
 

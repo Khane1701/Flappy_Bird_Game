@@ -1,5 +1,7 @@
 extends Area2D
 
+# Drifts right to left; collected when the bird's hurtbox touches it (mask = player).
+
 signal collected(kind)
 
 @export var kind : String = "rapid_fire"
@@ -8,6 +10,11 @@ signal collected(kind)
 
 var _t : float = 0.0
 var _base_y : float
+
+func setup(new_kind: String, color: Color, letter: String):
+	kind = new_kind
+	$Polygon2D.color = color
+	$Label.text = letter
 
 func _ready():
 	_base_y = position.y
@@ -19,6 +26,6 @@ func _physics_process(delta):
 	if position.x < -50:
 		queue_free()
 
-func _on_body_entered(_body):
+func _on_area_entered(_area):
 	collected.emit(kind)
 	queue_free()

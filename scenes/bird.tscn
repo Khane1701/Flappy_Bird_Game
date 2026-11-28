@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://cupdg744f0tvy" path="res://assets/flappy_bird_assets/bird1.png" id="2_b7mtg"]
 [ext_resource type="Texture2D" uid="uid://b2im3xg3wcnkw" path="res://assets/flappy_bird_assets/bird2.png" id="3_bdh3x"]
 [ext_resource type="Texture2D" uid="uid://dyuu13acib4rl" path="res://assets/flappy_bird_assets/bird3.png" id="4_jggmu"]
-
 [ext_resource type="Script" path="res://scripts/lives.gd" id="5_lives"]
 [ext_resource type="Script" path="res://scripts/gun.gd" id="6_gun"]
 
@@ -29,7 +28,13 @@ animations = [{
 radius = 18.0
 height = 54.0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+radius = 13.0
+height = 40.0
+
 [node name="bird" type="CharacterBody2D" unique_id=745893544]
+collision_layer = 0
+collision_mask = 0
 script = ExtResource("1_twsrt")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1361991326]
@@ -39,6 +44,14 @@ animation = &"flying"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1105267043]
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_knq33")
+
+[node name="hurtbox" type="Area2D" parent="."]
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="hurtbox"]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_hurt")
 
 [node name="lives" type="Node" parent="."]
 script = ExtResource("5_lives")

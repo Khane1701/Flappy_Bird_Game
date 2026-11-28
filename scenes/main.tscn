@@ -10,13 +10,17 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="8_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="9_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue.tscn" id="10_dialogue"]
-[ext_resource type="Script" path="res://scripts/waves.gd" id="11_waves"]
-[ext_resource type="Script" path="res://scripts/pipes.gd" id="12_pipes"]
-[ext_resource type="Script" path="res://scripts/lasers.gd" id="13_lasers"]
-[ext_resource type="Script" path="res://scripts/pickups.gd" id="14_pickups"]
+[ext_resource type="Script" uid="uid://bds0a7y6vjue6" path="res://scripts/waves.gd" id="11_waves"]
+[ext_resource type="Script" uid="uid://bainuork8r72d" path="res://scripts/pipes.gd" id="12_pipes"]
+[ext_resource type="Script" uid="uid://eg1q4c18bnmo" path="res://scripts/lasers.gd" id="13_lasers"]
+[ext_resource type="Script" uid="uid://dk3chpfxp5bpc" path="res://scripts/pickups.gd" id="14_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="15_hud"]
 
 [node name="main" type="Node" unique_id=1906587433]
 script = ExtResource("1_sugp2")
+
+[node name="camera" type="Camera2D" parent="."]
+anchor_mode = 0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=182670415]
 texture = ExtResource("1_ig7tw")
@@ -26,6 +30,10 @@ offset = Vector2(432, 384)
 script = ExtResource("12_pipes")
 pipe_scene = ExtResource("2_tbgi4")
 
+[node name="pickups" type="Node2D" parent="."]
+script = ExtResource("14_pickups")
+pickup_scene = ExtResource("9_pickup")
+
 [node name="waves" type="Node2D" parent="."]
 script = ExtResource("11_waves")
 enemy_scene = ExtResource("8_enemy")
@@ -34,60 +42,12 @@ enemy_scene = ExtResource("8_enemy")
 script = ExtResource("13_lasers")
 laser_scene = ExtResource("7_laser")
 
-[node name="pickups" type="Node2D" parent="."]
-script = ExtResource("14_pickups")
-pickup_scene = ExtResource("9_pickup")
-
 [node name="bird" parent="." unique_id=745893544 instance=ExtResource("3_jyhfs")]
 
 [node name="ground" parent="." unique_id=1401393254 instance=ExtResource("4_jyhfs")]
-z_index = 1
 
-[node name="score_label" type="Label" parent="." unique_id=1458743806]
-z_index = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -20.0
-offset_right = 20.0
-offset_bottom = 23.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 40
-text = "0"
-
-[node name="lives_label" type="Label" parent="."]
-z_index = 1
-offset_left = 16.0
-offset_top = 8.0
-offset_right = 216.0
-offset_bottom = 48.0
-theme_override_font_sizes/font_size = 28
-text = "LIVES 3"
-
-[node name="wave_label" type="Label" parent="."]
-modulate = Color(1, 1, 1, 0)
-z_index = 1
-offset_top = 120.0
-offset_right = 864.0
-offset_bottom = 180.0
-theme_override_font_sizes/font_size = 48
-text = "WAVE 1"
-horizontal_alignment = 1
+[node name="hud" parent="." instance=ExtResource("15_hud")]
 
 [node name="game_over" parent="." unique_id=516312972 instance=ExtResource("6_tefeu")]
 
 [node name="dialogue" parent="." instance=ExtResource("10_dialogue")]
-
-[connection signal="hit" from="pipes" to="." method="damage"]
-[connection signal="scored" from="pipes" to="." method="add_score" binds= [1]]
-[connection signal="wave_started" from="waves" to="." method="_on_wave_started"]
-[connection signal="enemy_killed" from="waves" to="." method="_on_enemy_killed"]
-[connection signal="bird_hit" from="waves" to="." method="damage"]
-[connection signal="fire" from="waves" to="lasers" method="fire_enemy"]
-[connection signal="bird_hit" from="lasers" to="." method="damage"]
-[connection signal="collected" from="pickups" to="." method="_on_pickup_collected"]
-[connection signal="fired" from="bird/gun" to="lasers" method="fire_player"]
-[connection signal="changed" from="bird/lives" to="." method="_on_lives_changed"]
-[connection signal="died" from="bird/lives" to="." method="die"]
-[connection signal="hit" from="ground" to="." method="_on_ground_hit"]
-[connection signal="restart" from="game_over" to="." method="_on_game_over_restart"]

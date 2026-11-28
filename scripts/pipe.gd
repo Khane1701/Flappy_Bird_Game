@@ -1,20 +1,8 @@
-extends Area2D
+extends Node2D
 
-signal hit
+# A pipe pair: two independently breakable halves around a gap, plus a score zone.
+
 signal scored
 
-@export var hp : int = 3
-
-func _on_body_entered(_body):
-	hit.emit()
-
-func _on_score_zone_body_entered(_body):
+func _on_score_zone_area_entered(_area):
 	scored.emit()
-
-func take_hit():
-	hp -= 1
-	if hp <= 0:
-		queue_free()
-	else:
-		modulate = Color.WHITE * 2.0
-		create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)

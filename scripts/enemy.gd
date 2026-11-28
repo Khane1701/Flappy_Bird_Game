@@ -1,20 +1,22 @@
 extends Area2D
 
-signal hit           # touched the bird
-signal killed(pos)   # destroyed by lasers (global position)
+# Hazard + shootable (see layers.gd). Flies in to its formation slot, then drifts around it.
+
+signal killed(pos)   # global position
 
 @export var hp : int = 1
+@export var tint : Color = Color(0.4, 1, 0.4)
 @export var speed : float = 300.0              # fly-in speed
 @export var wander : Vector2 = Vector2(14, 10) # idle drift around its slot
 
-var slot : Vector2   # formation position it flies in to and holds
+var slot : Vector2
 var row : int = 0
 var arrived : bool = false
 var _t : float = randf() * TAU
 var _freq : float = randf_range(1.5, 3.0)
 
 func _ready():
-	add_to_group("enemies")
+	$Sprite2D.modulate = tint
 
 func _physics_process(delta):
 	if not arrived:
@@ -27,11 +29,9 @@ func _physics_process(delta):
 func take_hit():
 	hp -= 1
 	if hp <= 0:
+		Fx.burst(get_parent(), global_position, tint)
 		killed.emit(global_position)
 		queue_free()
 	else:
 		modulate = Color.WHITE * 2.0
 		create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)
-
-func _on_body_entered(_body):
-	hit.emit()

@@ -8,6 +8,8 @@ size = Vector2(1728, 165)
 
 [node name="ground" type="Area2D" unique_id=1401393254]
 position = Vector2(0, 852)
+collision_layer = 0
+collision_mask = 1
 script = ExtResource("1_mi8v4")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1331533249]
@@ -18,4 +20,4 @@ offset = Vector2(864, 0)
 position = Vector2(864, 1.5)
 shape = SubResource("RectangleShape2D_ue8j2")
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]

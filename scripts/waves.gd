@@ -7,17 +7,23 @@ extends Node2D
 signal wave_started(number)
 signal enemy_killed(pos)
 signal fire(pos)
-signal bird_hit
 
 @export var enemy_scene : PackedScene
 var play_height : float = 768.0   # set by main: top of the ground
 
-# One entry per wave. After the last one it repeats with +1 hp per extra wave.
+# Enemy types, like the rows in Space Invaders.
+const TYPES = [
+	{hp = 1, tint = Color(0.4, 1, 0.4)},
+	{hp = 2, tint = Color(0.45, 0.65, 1)},
+	{hp = 3, tint = Color(0.85, 0.45, 1)},
+]
+# One entry per wave: `rows` lists the enemy type of each row (top to bottom).
+# After the last wave it repeats with +1 hp per extra wave.
 const WAVES = [
-	{rows = 3, cols = 1, hp = 1, fire_delay = 2.0},
-	{rows = 4, cols = 2, hp = 1, fire_delay = 1.6},
-	{rows = 5, cols = 2, hp = 2, fire_delay = 1.3},
-	{rows = 5, cols = 3, hp = 2, fire_delay = 1.0},
+	{rows = [0, 0, 0], cols = 1, fire_delay = 2.0},
+	{rows = [0, 1, 1, 0], cols = 2, fire_delay = 1.6},
+	{rows = [1, 0, 2, 0, 1], cols = 2, fire_delay = 1.3},
+	{rows = [2, 1, 0, 1, 2], cols = 3, fire_delay = 1.0},
 ]
 const ROW_GAP : float = 90.0
 const COL_GAP : float = 90.0
@@ -67,17 +73,19 @@ func start_next_wave():
 	position = Vector2.ZERO
 	_dir = 1.0
 	wave_started.emit(wave)
+	var rows : Array = _cfg.rows
 	for c in _cfg.cols:
-		for r in _cfg.rows:
+		for r in rows.size():
+			var type = TYPES[rows[r]]
 			var e = enemy_scene.instantiate()
 			e.row = r
-			e.slot = Vector2(width - RIGHT_MARGIN - c * COL_GAP, play_height / 2 + (r - (_cfg.rows - 1) / 2.0) * ROW_GAP)
+			e.slot = Vector2(width - RIGHT_MARGIN - c * COL_GAP, play_height / 2 + (r - (rows.size() - 1) / 2.0) * ROW_GAP)
 			e.position = e.slot + Vector2(width / 2 + c * COL_GAP, 0)
-			e.hp = _cfg.hp + extra_hp
-			e.hit.connect(bird_hit.emit)
+			e.hp = type.hp + extra_hp
+			e.tint = type.tint
 			e.killed.connect(_on_enemy_killed)
 			add_child.call_deferred(e)
-	alive = _cfg.rows * _cfg.cols
+	alive = rows.size() * _cfg.cols
 	_total = alive
 	_fire_timer.start(_cfg.fire_delay)
 
@@ -108,7 +116,7 @@ func _on_enemy_killed(pos: Vector2):
 func _on_fire_timer():
 	var front = {}
 	for e in get_children():
-		if e is Timer or not e.arrived or e.is_queued_for_deletion():
+		if e is not Area2D or not e.arrived or e.is_queued_for_deletion():   # skip timers, fx
 			continue
 		if not front.has(e.row) or e.position.x < front[e.row].position.x:
 			front[e.row] = e

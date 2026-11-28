@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pipe_half.gd" id="1_half"]
+[ext_resource type="Texture2D" uid="uid://dd6l3fd1j56s7" path="res://assets/flappy_bird_assets/pipe.png" id="2_half"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cap"]
+size = Vector2(78, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(72, 524)
+
+[node name="pipe_half" type="Area2D"]
+collision_layer = 38
+collision_mask = 0
+script = ExtResource("1_half")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 280)
+texture = ExtResource("2_half")
+
+[node name="cap" type="CollisionShape2D" parent="."]
+position = Vector2(0, 18)
+shape = SubResource("RectangleShape2D_cap")
+
+[node name="body" type="CollisionShape2D" parent="."]
+position = Vector2(0, 298)
+shape = SubResource("RectangleShape2D_body")

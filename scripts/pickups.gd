@@ -9,8 +9,8 @@ signal collected(kind)
 @export var spawn_delay : float = 8.0
 @export var drop_chance : float = 0.25
 const KINDS = {
-	"rapid_fire": Color(1, 0.85, 0.2),
-	"extra_life": Color(1, 0.4, 0.6),
+	"rapid_fire": {color = Color(1, 0.85, 0.2), letter = "R"},
+	"extra_life": {color = Color(1, 0.45, 0.6), letter = "+"},
 }
 
 var play_height : float = 768.0   # set by main: top of the ground
@@ -38,7 +38,7 @@ func try_drop(pos: Vector2):
 func spawn(pos: Vector2):
 	var pickup = pickup_scene.instantiate()
 	pickup.position = pos
-	pickup.kind = KINDS.keys().pick_random()
-	pickup.modulate = KINDS[pickup.kind]
+	var kind = KINDS.keys().pick_random()
+	pickup.setup(kind, KINDS[kind].color, KINDS[kind].letter)
 	pickup.collected.connect(collected.emit)
 	add_child.call_deferred(pickup)

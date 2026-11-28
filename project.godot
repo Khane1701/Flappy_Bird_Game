@@ -22,6 +22,15 @@ window/size/viewport_height=936
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[layer_names]
+
+2d_physics/layer_1="player"
+2d_physics/layer_2="hazard"
+2d_physics/layer_3="shootable"
+2d_physics/layer_4="player_bullet"
+2d_physics/layer_5="pickup"
+2d_physics/layer_6="solid"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
