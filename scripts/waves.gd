@@ -3,14 +3,16 @@ extends Node2D
 # Space Invaders, sideways. Each wave flies in from the right into a grid, then the grid
 # sways up and down while creeping left. Only the front enemy of each row shoots.
 # Swaying, creeping and firing all speed up as the wave thins out.
+# Enemy types can also fire on their own or dive at the bird (see enemy.gd).
 # Wave layouts and tuning live in config.gd.
 
 signal wave_started(number)
 signal enemy_killed(pos)
-signal fire(pos)
+signal fire(pos, velocity)
 
 @export var enemy_scene : PackedScene
 var play_height : float = 768.0   # set by main: top of the ground
+var target : Node2D               # set by main: the bird
 
 var wave : int = 0
 var alive : int = 0
@@ -57,14 +59,16 @@ func start_next_wave():
 	Audio.play("wave")
 	for c in _cfg.cols:
 		for r in rows.size():
-			var type = Config.ENEMY_TYPES[rows[r]]
+			var type : Dictionary = Config.ENEMY_TYPES[rows[r]]
 			var e = enemy_scene.instantiate()
+			e.type = type
+			e.target = target
 			e.row = r
 			e.slot = Vector2(width - Config.RIGHT_MARGIN - c * Config.COL_GAP, play_height / 2 + (r - (rows.size() - 1) / 2.0) * Config.ROW_GAP)
 			e.position = e.slot + Vector2(width / 2 + c * Config.COL_GAP, 0)
 			e.hp = type.hp + extra_hp
-			e.tint = type.tint
 			e.killed.connect(_on_enemy_killed)
+			e.shoot.connect(fire.emit)
 			add_child.call_deferred(e)
 	alive = rows.size() * _cfg.cols
 	_total = alive
@@ -98,5 +102,5 @@ func _on_fire_timer():
 		if not front.has(e.row) or e.position.x < front[e.row].position.x:
 			front[e.row] = e
 	if front:
-		fire.emit(front.values().pick_random().global_position)
+		fire.emit(front.values().pick_random().global_position, Vector2.ZERO)
 	_fire_timer.wait_time = _cfg.fire_delay * lerp(Config.FIRE_SPEEDUP, 1.0, _strength())

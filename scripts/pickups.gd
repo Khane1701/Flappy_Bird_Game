@@ -24,26 +24,30 @@ func reset():
 func start():
 	_timer.start()
 
+# Each pickup rolls its own `chance`, in random order; at most one drops per kill.
 func try_drop(pos: Vector2):
-	if randf() < Config.PICKUP_DROP_CHANCE:
-		spawn(pos)
+	var kinds = Config.PICKUPS.keys()
+	kinds.shuffle()
+	for k in kinds:
+		if randf() < Config.PICKUPS[k].get("chance", 0.0):
+			spawn(pos, k)
+			return
 
-func spawn(pos: Vector2):
+func spawn(pos: Vector2, kind: String = _random_kind()):
 	var pickup = pickup_scene.instantiate()
 	pickup.position = pos
-	var kind = _random_kind()
-	pickup.setup(kind, Config.PICKUPS[kind].color, Config.PICKUPS[kind].letter)
+	pickup.setup(kind)
 	pickup.collected.connect(collected.emit)
 	add_child.call_deferred(pickup)
 
-# Weighted by each entry's `weight` in Config.PICKUPS.
+# Timed spawns: weighted by each entry's `chance`.
 func _random_kind() -> String:
 	var total = 0.0
 	for k in Config.PICKUPS:
-		total += Config.PICKUPS[k].get("weight", 1.0)
+		total += Config.PICKUPS[k].get("chance", 0.0)
 	var r = randf() * total
 	for k in Config.PICKUPS:
-		r -= Config.PICKUPS[k].get("weight", 1.0)
+		r -= Config.PICKUPS[k].get("chance", 0.0)
 		if r <= 0.0:
 			return k
 	return Config.PICKUPS.keys()[0]

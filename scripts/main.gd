@@ -4,6 +4,7 @@ extends Node
 #   pipes, pickups, waves, lasers   world systems with reset() / start(), frozen outside PLAYING
 #   bird (+ lives, gun)             player
 #   hud, game_over, dialogue        UI
+#   quips                           bird one-liners during play (built in code, see quips.gd)
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
 # Tuning, text and audio paths live in res://config.gd.
 # CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good.
@@ -20,10 +21,12 @@ var mode : Mode = Mode.CLASSIC
 var state : State = State.READY
 var score : int = 0
 var scroll : int = 0
+var retries : int = 0
 
 @onready var screen_size : Vector2 = get_viewport().get_visible_rect().size
 @onready var bird = $bird
 @onready var systems : Array[Node] = [$pipes, $pickups, $waves, $lasers]
+var quips = preload("res://scripts/quips.gd").new()
 
 func _ready():
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
@@ -31,10 +34,13 @@ func _ready():
 	$waves.play_height = ground_top
 	$pickups.play_height = ground_top
 	$lasers.play_height = ground_top
+	$waves.target = bird
+	quips.follow = bird
+	add_child(quips)
 
 	$pipes.scored.connect(_on_pipe_scored)
 	$pickups.collected.connect(_on_pickup_collected)
-	$waves.wave_started.connect(func(n): $hud.banner(Config.WAVE_BANNER % n))
+	$waves.wave_started.connect(_on_wave_started)
 	$waves.enemy_killed.connect(_on_enemy_killed)
 	$waves.fire.connect($lasers.fire_enemy)
 	bird.hurt.connect(damage)
@@ -43,7 +49,7 @@ func _ready():
 	bird.get_node("lives").died.connect(die)
 	bird.get_node("powerups").status_changed.connect($hud.set_status)
 	$ground.hit.connect(_on_ground_hit)
-	$game_over.restart.connect(new_game)
+	$game_over.restart.connect(_on_retry)
 	new_game()
 
 func set_state(new_state: State):
@@ -73,6 +79,7 @@ func new_game():
 	for s in systems:
 		s.reset()
 	bird.reset()
+	quips.clear()
 	$pipes.spawn()
 	set_state(State.READY)
 
@@ -84,6 +91,7 @@ func start_game():
 	if mode == Mode.SHOOTER:
 		$pickups.start()
 		$waves.start_next_wave()
+		quips.event("start")
 
 func end_run():
 	if state != State.PLAYING:
@@ -93,7 +101,9 @@ func end_run():
 	if mode == Mode.SHOOTER:
 		set_state(State.DEAD)
 		Audio.play("game_over")
+		quips.event("death", score)
 		return
+	quips.clear()
 	set_state(State.DIALOGUE)
 	for i in 90:   # let the bird land first (up to 1.5s)
 		if not bird.falling:
@@ -125,8 +135,10 @@ func _physics_process(_delta):
 		$ground.position.x = -scroll
 
 func add_score(points: int):
+	var old = score
 	score += points
 	$hud.set_score(score)
+	quips.crossed("pipes" if mode == Mode.CLASSIC else "kills", old, score)
 
 # Classic: flying off the top kills. Shooter: the ceiling just stops you.
 func check_top():
@@ -146,7 +158,10 @@ func damage():
 	if mode == Mode.CLASSIC:
 		die()
 	else:
-		bird.get_node("lives").hit()
+		var lives = bird.get_node("lives")
+		lives.hit()
+		if lives.lives > 0:
+			quips.event("hurt", lives.lives)
 
 func die():
 	bird.falling = true
@@ -174,3 +189,13 @@ func _on_enemy_killed(pos: Vector2):
 # Pickup effects live in scripts/powerups.gd; their settings in config.gd PICKUPS.
 func _on_pickup_collected(kind: String):
 	bird.get_node("powerups").apply(kind)
+	quips.event("pickup", kind)
+
+func _on_wave_started(n: int):
+	$hud.banner(Config.WAVE_BANNER % n)
+	quips.event("wave", n)
+
+func _on_retry():
+	retries += 1
+	new_game()
+	quips.event("retry", retries)

@@ -1,6 +1,7 @@
 extends Area2D
 
 # Drifts right to left; collected when the bird's hurtbox touches it (mask = player).
+# Look comes from its Config.PICKUPS entry: a sprite, or the placeholder diamond.
 
 signal collected(kind)
 
@@ -10,10 +11,12 @@ var kind : String = ""
 var _t : float = 0.0
 var _base_y : float
 
-func setup(new_kind: String, color: Color, letter: String):
+func setup(new_kind: String):
 	kind = new_kind
-	$Polygon2D.color = color
-	$Label.text = letter
+	var cfg : Dictionary = Config.PICKUPS[kind]
+	$Polygon2D.color = cfg.color
+	$Label.text = cfg.letter
+	Sprites.use(self, cfg.get("sprite", ""), [$Polygon2D, $Label])
 
 func _ready():
 	_base_y = position.y
@@ -26,6 +29,8 @@ func _physics_process(delta):
 		queue_free()
 
 func _on_area_entered(_area):
+	var cfg : Dictionary = Config.PICKUPS[kind]
 	Audio.play("pickup")
+	Fx.float_text(get_parent(), global_position, cfg.get("text", kind.to_upper()), cfg.color)
 	collected.emit(kind)
 	queue_free()
