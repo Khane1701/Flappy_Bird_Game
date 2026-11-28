@@ -3,7 +3,7 @@ extends Node
 # Glue: game mode, state, score and damage rules. Each system is its own node:
 #   pipes, pickups, waves, lasers, combo   world systems with reset(), frozen outside PLAYING
 #   bird (+ lives, gun)             player
-#   hud, game_over, dialogue        UI
+#   hud, game_over, dialogue, title UI
 #   quips                           bird one-liners during play (built in code, see quips.gd)
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
 # Tuning, text and audio paths live in res://config.gd.
@@ -11,7 +11,7 @@ extends Node
 # CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good.
 
 enum Mode { CLASSIC, SHOOTER }
-enum State { READY, PLAYING, DIALOGUE, DEAD }
+enum State { READY, PLAYING, DIALOGUE, DEAD, TITLE }   # TITLE only once, at launch
 
 const HINTS = {
 	Mode.CLASSIC: Config.HINT_CLASSIC,
@@ -58,12 +58,17 @@ func _ready():
 	$ground.hit.connect(_on_ground_hit)
 	$game_over.restart.connect(_on_retry)
 	new_game()
+	set_state(State.TITLE)
 
 func set_state(new_state: State):
 	state = new_state
 	for s in systems:
 		s.process_mode = Node.PROCESS_MODE_INHERIT if state == State.PLAYING else Node.PROCESS_MODE_DISABLED
 	bird.get_node("gun").enabled = state == State.PLAYING and mode == Mode.SHOOTER
+	bird.hovering = state in [State.TITLE, State.READY]
+	$hud.visible = state != State.TITLE
+	if state == State.TITLE:
+		$title.open(max(Save.best("classic"), Save.best("shooter")))
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
 	$hud.show_best(Save.best(SAVE_KEYS[mode]) if state == State.READY else 0)
 	$hud.show_lives(mode == Mode.SHOOTER)
@@ -76,6 +81,8 @@ func _update_music():
 			Audio.music("dialogue")
 		State.DEAD:
 			Audio.music("game_over")
+		State.TITLE:
+			Audio.music("title")
 		_:
 			Audio.music("classic" if mode == Mode.CLASSIC else "shooter")
 
@@ -131,6 +138,9 @@ func _unhandled_input(event):
 	if not event.is_action_pressed("flap"):
 		return
 	match state:
+		State.TITLE:
+			$title.close()
+			start_game()
 		State.READY:
 			start_game()
 		State.PLAYING:
@@ -139,7 +149,7 @@ func _unhandled_input(event):
 				check_top()
 
 func _physics_process(_delta):
-	if state == State.PLAYING:
+	if state in [State.PLAYING, State.TITLE]:
 		scroll += Config.SCROLL_SPEED
 		if scroll >= int(screen_size.x):
 			scroll -= int(screen_size.x)

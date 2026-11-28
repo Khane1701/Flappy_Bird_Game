@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://eg1q4c18bnmo" path="res://scripts/lasers.gd" id="13_lasers"]
 [ext_resource type="Script" uid="uid://dk3chpfxp5bpc" path="res://scripts/pickups.gd" id="14_pickups"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="15_hud"]
+[ext_resource type="PackedScene" path="res://scenes/title.tscn" id="16_title"]
 
 [node name="main" type="Node" unique_id=1906587433]
 script = ExtResource("1_sugp2")
@@ -52,3 +53,5 @@ laser_scene = ExtResource("7_laser")
 [node name="game_over" parent="." unique_id=516312972 instance=ExtResource("6_tefeu")]
 
 [node name="dialogue" parent="." instance=ExtResource("10_dialogue")]
+
+[node name="title" parent="." instance=ExtResource("16_title")]

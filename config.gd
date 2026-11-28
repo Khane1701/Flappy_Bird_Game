@@ -13,6 +13,14 @@ const INTRO_DIALOGUE = [
 ]
 const DIALOGUE_CHARS_PER_SEC: float = 40.0
 
+# Title screen. The subtitle is the setup for the twist.
+const GAME_TITLE = "JUST A BIRD GAME"
+const TITLE_SUBTITLE = "Nothing weird happens. Promise."
+const TITLE_HINT = "Press Space/Tap to flap"
+const TITLE_FADE: float = 0.35  # seconds the title takes to fade out
+const HOVER_RANGE: float = 10.0  # px the bird bobs on the title / ready screen
+const HOVER_SPEED: float = 3.0  # rad/s
+
 const HINT_CLASSIC = "Press Space/Tap to flap"
 const HINT_SHOOTER = ""
 const WAVE_BANNER = "WAVE %d"
@@ -430,6 +438,7 @@ const SFX = {
 }
 # Music loops. Played by game state.
 const MUSIC = {
+	"title": "",
 	"classic": "",
 	"dialogue": "",
 	"shooter": "",

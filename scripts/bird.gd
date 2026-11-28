@@ -7,6 +7,8 @@ signal hurt
 
 var flying : bool = false
 var falling : bool = false
+var hovering : bool = false   # title / ready screen: bob in place, wings flapping
+var _hover_t : float = 0.0
 
 func _ready():
 	reset()
@@ -14,6 +16,8 @@ func _ready():
 func reset():
 	falling = false
 	flying = false
+	hovering = false
+	_hover_t = 0.0
 	velocity = Vector2.ZERO
 	position = Config.BIRD_START
 	rotation = 0
@@ -32,6 +36,10 @@ func _physics_process(delta):
 			rotation = PI / 2
 			$AnimatedSprite2D.stop()
 		move_and_collide(velocity * delta)
+	elif hovering:
+		_hover_t += delta * Config.HOVER_SPEED
+		position.y = Config.BIRD_START.y + sin(_hover_t) * Config.HOVER_RANGE
+		$AnimatedSprite2D.play()
 	else:
 		$AnimatedSprite2D.stop()
 	_check_hazards()
