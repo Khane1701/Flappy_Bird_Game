@@ -2,18 +2,25 @@ extends "res://scripts/enemy.gd"
 
 # A boss: an enemy (same scene, hits and kill) with its own movement and attacks.
 # `type` is a Config.BOSSES entry. It flies in like an enemy, then sweeps up and down
-# and runs its attacks in order. Shots of an attack are queued and fired over time,
-# so freezing the node (process disabled) also freezes its attacks.
+# and runs its attacks in order. Everything runs in _physics_process (shot queue, beam
+# aiming, charge), so freezing the node (process disabled) also freezes its attacks.
+# Attacks that move the boss (beam, charge) take over from the sweep until they end.
 
 signal hp_changed(hp, max_hp)
 signal summon(type_name, count, pos)   # waves.gd spawns the minions
+
+const BEAM = preload("res://scripts/effects/beam.gd")
 
 var max_hp : int = 1
 var _sweep : float = 0.0
 var _pause : float = 0.0
 var _next_attack : int = 0
 var _raging : bool = false
-var _queue : Array = []   # [seconds until it fires, Callable]
+var _queue : Array = []        # [seconds until it fires, Callable]
+var _move : Dictionary = {}    # attack that owns movement (beam / charge), empty = sweeping
+var _move_t : float = 0.0
+var _phase : int = 0           # charge: 0 windup, 1 dash, 2 return
+var _hold_y : float            # charge: locked lane
 
 func _ready():
 	super()
@@ -24,17 +31,23 @@ func _physics_process(delta):
 	if not arrived:
 		super(delta)   # fly-in
 		return
-	var speed = type.rage_speedup if _raging else 1.0
-	_sweep += delta * type.sweep_speed * speed
-	position = slot + Vector2(0, sin(_sweep) * type.sweep_range)
-	if not _queue.is_empty():
-		_run_queue(delta * speed)
+	delta *= type.rage_speedup if _raging else 1.0
+	if not _move.is_empty():
+		_run_move(delta)
 		return
-	_pause -= delta * speed
+	_sweep += delta * type.sweep_speed
+	position = _sweep_pos()
+	if not _queue.is_empty():
+		_run_queue(delta)
+		return
+	_pause -= delta
 	if _pause <= 0.0:
 		_pause = _roll(type.pause)
 		_attack(type.attacks[_next_attack])
 		_next_attack = (_next_attack + 1) % type.attacks.size()
+
+func _sweep_pos() -> Vector2:
+	return slot + Vector2(0, sin(_sweep) * type.sweep_range)
 
 func _run_queue(delta):
 	for item in _queue:
@@ -57,6 +70,63 @@ func _attack(a: Dictionary):
 				_queue.append([i * a.interval, func(): _shoot(dir, a.speed)])
 		"summon":
 			summon.emit(a.type, a.count, global_position)
+		"beam":
+			_start_move(a)
+			var beam = BEAM.new()
+			beam.cfg = a
+			beam.scale = Vector2.ONE / scale   # draw in screen pixels
+			beam.position = Vector2(-20, 0)
+			beam.length = global_position.x - 20 * scale.x
+			add_child(beam)
+			Audio.play("beam_warn")
+		"charge":
+			_start_move(a)
+			_phase = 0
+
+func _start_move(a: Dictionary):
+	_move = a
+	_move_t = 0.0
+
+# beam: slides to the bird's lane while warning, then holds still while firing.
+# charge: shakes and picks the bird's lane, dashes left to `reach`, eases back.
+func _run_move(delta):
+	var a = _move
+	_move_t += delta
+	match a.kind:
+		"beam":
+			if _move_t < a.warn:
+				position.y = move_toward(position.y, _target_y(), a.track * delta)
+			elif _move_t >= a.warn + a.time:
+				_end_move()
+		"charge":
+			match _phase:
+				0:
+					position.y = move_toward(position.y, _target_y(), a.track * delta)
+					$Sprite2D.position = Vector2(randf_range(-4, 4), randf_range(-4, 4))
+					if _move_t >= a.windup:
+						$Sprite2D.position = Vector2.ZERO
+						_hold_y = position.y
+						_phase = 1
+						Audio.play("enemy_dive")
+				1:
+					position.x -= a.speed * delta
+					if global_position.x <= a.reach:
+						_phase = 2
+				2:
+					position = position.lerp(_sweep_pos(), 1.0 - exp(-4.0 * delta))
+					if position.distance_to(_sweep_pos()) < 3.0:
+						_end_move()
+
+func _end_move():
+	_move = {}
+	# resume the sweep from the boss's current height, so there is no jump
+	_sweep = asin(clamp((position.y - slot.y) / type.sweep_range, -1.0, 1.0))
+	position = _sweep_pos()
+
+func _target_y() -> float:
+	if is_instance_valid(target):
+		return clamp(get_parent().to_local(target.global_position).y, slot.y - type.sweep_range, slot.y + type.sweep_range)
+	return position.y
 
 func _aim() -> Vector2:
 	if is_instance_valid(target) and target.global_position.x < global_position.x:

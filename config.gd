@@ -254,7 +254,7 @@ const WAVE_GEN = {
 	hp_every = 4,
 }
 const BOSS_EVERY: int = 5
-const BOSS_ORDER = ["mothership"]
+const BOSS_ORDER = ["mothership", "overlord"]
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
 # its `attacks` in order, waiting `pause` [min, max] s between them.
@@ -264,6 +264,10 @@ const BOSS_ORDER = ["mothership"]
 #   burst    `count` aimed shots, `interval` s apart
 #   spiral   `count` shots, `interval` s apart, angle going from `from` by `step` degrees
 #   summon   `count` enemies of `type` join the fight (never more than `max_minions` alive)
+#   beam     slides toward the bird's lane at `track` px/s while a warning line flashes for
+#            `warn` s, then fires a `width` px laser to the left edge for `time` s
+#   charge   shakes for `windup` s while lining up with the bird (`track` px/s), then rams
+#            left at `speed` px/s until its centre reaches x = `reach`, and eases back
 const BOSSES = {
 	"mothership":
 	{
@@ -288,6 +292,33 @@ const BOSSES = {
 			{kind = "burst", count = 5, interval = 0.15, speed = 520.0},
 			{kind = "summon", type = "diver", count = 2},
 			{kind = "spiral", count = 14, interval = 0.07, from = -65.0, step = 10.0, speed = 340.0},
+		],
+	},
+	"overlord":
+	{
+		name = "THE OVERLORD",
+		hp = 55,
+		hp_growth = 1.5,
+		points = 30,
+		drops = 3,
+		tint = Color(0.55, 0.45, 1),
+		rage_tint = Color(0.95, 0.3, 1),
+		sprite = "",
+		scale = 3.4,
+		sweep_speed = 0.9,
+		sweep_range = 200.0,
+		pause = [0.6, 1.1],
+		rage_at = 0.5,
+		rage_speedup = 1.5,
+		max_minions = 3,
+		attacks =
+		[
+			{kind = "beam", warn = 0.9, time = 0.7, width = 40.0, track = 260.0, color = Color(1, 0.3, 0.9)},
+			{kind = "spread", shots = [-24.0, -12.0, 0.0, 12.0, 24.0], aim = true, speed = 420.0},
+			{kind = "charge", windup = 0.7, track = 300.0, speed = 950.0, reach = 150.0},
+			{kind = "summon", type = "gunner", count = 2},
+			{kind = "beam", warn = 0.7, time = 0.7, width = 40.0, track = 320.0, color = Color(1, 0.3, 0.9)},
+			{kind = "spiral", count = 18, interval = 0.05, from = 80.0, step = -9.0, speed = 360.0},
 		],
 	},
 }
@@ -433,6 +464,8 @@ const SFX = {
 	"death": "",
 	"wave": "",
 	"enemy_dive": "",
+	"beam_warn": "",
+	"beam": "",
 	"blip": "",  # dialogue typing
 	"game_over": "",
 }

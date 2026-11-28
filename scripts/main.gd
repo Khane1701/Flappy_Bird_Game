@@ -69,6 +69,8 @@ func set_state(new_state: State):
 	$hud.visible = state != State.TITLE
 	if state == State.TITLE:
 		$title.open(max(Save.best("classic"), Save.best("shooter")))
+	elif $title.visible:
+		$title.close()
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
 	$hud.show_best(Save.best(SAVE_KEYS[mode]) if state == State.READY else 0)
 	$hud.show_lives(mode == Mode.SHOOTER)
@@ -139,7 +141,6 @@ func _unhandled_input(event):
 		return
 	match state:
 		State.TITLE:
-			$title.close()
 			start_game()
 		State.READY:
 			start_game()
