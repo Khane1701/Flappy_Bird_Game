@@ -11,8 +11,8 @@ func _ready():
 			c.position.y = -c.position.y
 		$Sprite2D.flip_v = true
 
-func take_hit():
-	hp -= 1
+func take_hit(damage: int = 1):
+	hp -= damage
 	if hp <= 0:
 		Fx.burst(get_parent(), global_position + Vector2(0, -60 if flipped else 60), Color(0.45, 0.75, 0.25), 24)
 		Audio.play("pipe_break")

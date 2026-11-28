@@ -1,8 +1,8 @@
 extends Node2D
 
 # Space Invaders, sideways. Each wave flies in from the right into a grid, then the grid
-# marches up and down in steps (glided, not snapped), creeping left at each turn. Only the
-# front enemy of each row shoots. Marching and firing speed up as the wave thins out.
+# sways up and down while creeping left. Only the front enemy of each row shoots.
+# Swaying, creeping and firing all speed up as the wave thins out.
 # Wave layouts and tuning live in config.gd.
 
 signal wave_started(number)
@@ -12,15 +12,11 @@ signal fire(pos)
 @export var enemy_scene : PackedScene
 var play_height : float = 768.0   # set by main: top of the ground
 
-const GLIDE : float = 12.0   # how quickly the formation slides to each new step
-
 var wave : int = 0
 var alive : int = 0
 var _total : int = 0
 var _cfg : Dictionary
-var _march : Vector2 = Vector2.ZERO   # stepped target; position glides toward it
-var _dir : float = 1.0
-var _step_left : float = 0.0
+var _phase : float = 0.0
 var _fire_timer : Timer
 var _next_timer : Timer
 
@@ -46,8 +42,7 @@ func reset():
 			c.queue_free()
 
 func _snap_to_origin():
-	_march = Vector2.ZERO
-	_dir = 1.0
+	_phase = 0.0
 	position = Vector2.ZERO
 	reset_physics_interpolation()
 
@@ -76,17 +71,12 @@ func start_next_wave():
 	_fire_timer.start(_cfg.fire_delay)
 
 func _physics_process(delta):
-	position = position.lerp(_march, 1.0 - exp(-GLIDE * delta))
 	if alive <= 0:
 		return
-	_step_left -= delta
-	if _step_left > 0.0:
-		return
-	_step_left = lerp(Config.STEP_TIME.x, Config.STEP_TIME.y, _strength())
-	_march.y += _dir * Config.MARCH_STEP
-	if abs(_march.y) >= Config.MARCH_RANGE:
-		_dir = -_dir
-		_march.x -= Config.ADVANCE
+	var speed = lerp(Config.MARCH_SPEED.x, Config.MARCH_SPEED.y, _strength())
+	_phase += speed * delta
+	position.y = sin(_phase) * Config.MARCH_RANGE
+	position.x -= Config.ADVANCE_SPEED * (speed / Config.MARCH_SPEED.y) * delta
 
 # 1.0 with a full wave, approaching 0.0 as it's cleared.
 func _strength() -> float:

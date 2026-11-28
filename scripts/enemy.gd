@@ -1,7 +1,7 @@
 extends Area2D
 
 # Hazard + shootable (see layers.gd). Flies in to its formation slot, then drifts around it.
-# It always chases slot + drift, so there's no snap when it arrives.
+# The fly-in eases into the slot, then the drift fades in, so there is never a snap.
 
 signal killed(pos)   # global position
 
@@ -12,21 +12,23 @@ var row : int = 0
 var arrived : bool = false
 var _t : float = randf() * TAU
 var _freq : float = randf_range(1.5, 3.0)
+var _wander_weight : float = 0.0
 
 func _ready():
 	$Sprite2D.modulate = tint
 
 func _physics_process(delta):
-	_t += delta * _freq
-	var target = slot + Vector2(sin(_t), cos(_t * 1.3)) * Config.ENEMY_WANDER
-	if arrived:
-		position = target
+	if not arrived:
+		position = position.lerp(slot, 1.0 - exp(-Config.ENEMY_FLY_IN_EASE * delta))
+		arrived = position.distance_to(slot) < 1.5
 		return
-	position = position.move_toward(target, Config.ENEMY_FLY_IN_SPEED * delta)
-	arrived = position.distance_to(target) < 2.0
+	# drift fades in after arriving, so there is no snap
+	_t += delta * _freq
+	_wander_weight = min(1.0, _wander_weight + delta)
+	position = slot + Vector2(sin(_t), cos(_t * 1.3)) * Config.ENEMY_WANDER * _wander_weight
 
-func take_hit():
-	hp -= 1
+func take_hit(damage: int = 1):
+	hp -= damage
 	if hp <= 0:
 		Fx.burst(get_parent(), global_position, tint)
 		Audio.play("enemy_die")

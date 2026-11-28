@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dyuu13acib4rl" path="res://assets/flappy_bird_assets/bird3.png" id="4_jggmu"]
 [ext_resource type="Script" path="res://scripts/lives.gd" id="5_lives"]
 [ext_resource type="Script" path="res://scripts/gun.gd" id="6_gun"]
+[ext_resource type="Script" path="res://scripts/powerups.gd" id="7_powerups"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ue8j2"]
 animations = [{
@@ -59,3 +60,6 @@ script = ExtResource("5_lives")
 [node name="gun" type="Marker2D" parent="."]
 position = Vector2(40, 0)
 script = ExtResource("6_gun")
+
+[node name="powerups" type="Node" parent="."]
+script = ExtResource("7_powerups")

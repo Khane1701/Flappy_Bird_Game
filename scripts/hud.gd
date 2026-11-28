@@ -26,6 +26,9 @@ func banner(text: String):
 	$banner.modulate.a = 1.0
 	create_tween().tween_property($banner, "modulate:a", 0.0, 1.0).set_delay(1.0)
 
+func set_status(text: String):
+	$status.text = text
+
 func show_hint(text: String):
 	$hint.text = text
 	$hint.visible = text != ""

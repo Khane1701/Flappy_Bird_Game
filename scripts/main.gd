@@ -30,8 +30,9 @@ func _ready():
 	$pipes.center_y = ground_top / 2
 	$waves.play_height = ground_top
 	$pickups.play_height = ground_top
+	$lasers.play_height = ground_top
 
-	$pipes.scored.connect(add_score.bind(Config.POINTS_PIPE))
+	$pipes.scored.connect(_on_pipe_scored)
 	$pickups.collected.connect(_on_pickup_collected)
 	$waves.wave_started.connect(func(n): $hud.banner(Config.WAVE_BANNER % n))
 	$waves.enemy_killed.connect(_on_enemy_killed)
@@ -40,6 +41,7 @@ func _ready():
 	bird.get_node("gun").fired.connect($lasers.fire_player)
 	bird.get_node("lives").changed.connect($hud.set_lives)
 	bird.get_node("lives").died.connect(die)
+	bird.get_node("powerups").status_changed.connect($hud.set_status)
 	$ground.hit.connect(_on_ground_hit)
 	$game_over.restart.connect(new_game)
 	new_game()
@@ -138,7 +140,7 @@ func check_top():
 
 # Any hazard touching the bird: instant death in classic, costs a life in shooter.
 func damage():
-	if state != State.PLAYING:
+	if state != State.PLAYING or bird.is_protected():
 		return
 	Fx.shake($camera)
 	if mode == Mode.CLASSIC:
@@ -160,16 +162,15 @@ func _on_ground_hit():
 	bird.falling = false
 	end_run()
 
+# Pipes only score in classic; from the shooter onward, score is enemies killed.
+func _on_pipe_scored():
+	if mode == Mode.CLASSIC:
+		add_score(Config.POINTS_PIPE)
+
 func _on_enemy_killed(pos: Vector2):
 	add_score(Config.POINTS_ENEMY)
 	$pickups.try_drop(pos)
 
-# Add new pickup effects here, and the kind's look in config.gd PICKUPS.
+# Pickup effects live in scripts/powerups.gd; their settings in config.gd PICKUPS.
 func _on_pickup_collected(kind: String):
-	match kind:
-		"rapid_fire":
-			bird.get_node("gun").speed_up(Config.RAPID_FIRE_FACTOR)
-		"extra_life":
-			bird.get_node("lives").add()
-		_:
-			push_warning("Unknown pickup: %s" % kind)
+	bird.get_node("powerups").apply(kind)

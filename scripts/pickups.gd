@@ -31,7 +31,19 @@ func try_drop(pos: Vector2):
 func spawn(pos: Vector2):
 	var pickup = pickup_scene.instantiate()
 	pickup.position = pos
-	var kind = Config.PICKUPS.keys().pick_random()
+	var kind = _random_kind()
 	pickup.setup(kind, Config.PICKUPS[kind].color, Config.PICKUPS[kind].letter)
 	pickup.collected.connect(collected.emit)
 	add_child.call_deferred(pickup)
+
+# Weighted by each entry's `weight` in Config.PICKUPS.
+func _random_kind() -> String:
+	var total = 0.0
+	for k in Config.PICKUPS:
+		total += Config.PICKUPS[k].get("weight", 1.0)
+	var r = randf() * total
+	for k in Config.PICKUPS:
+		r -= Config.PICKUPS[k].get("weight", 1.0)
+		if r <= 0.0:
+			return k
+	return Config.PICKUPS.keys()[0]

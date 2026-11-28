@@ -20,6 +20,7 @@ func reset():
 	reset_physics_interpolation()
 	$lives.reset()
 	$gun.reset()
+	$powerups.reset()
 
 func _physics_process(delta):
 	if flying or falling:
@@ -39,8 +40,12 @@ func _check_hazards():
 	for area in $hurtbox.get_overlapping_areas():
 		if area.has_method("consume"):
 			area.consume()
-		if not $lives.invulnerable:
+		if not is_protected():
 			hurt.emit()
+
+# Blinking after a hit, a shield, or invincibility.
+func is_protected() -> bool:
+	return $lives.invulnerable or $powerups.protected()
 
 func flap():
 	velocity.y = Config.FLAP_SPEED

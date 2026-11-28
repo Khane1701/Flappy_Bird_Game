@@ -7,3 +7,4 @@ const SHOOTABLE = 4       # player bullets hit these: pipe halves, enemies
 const PLAYER_BULLET = 8
 const PICKUP = 16
 const SOLID = 32          # blocks enemy bullets: pipe halves
+const ENEMY = 64          # enemies only (reflected bullets ignore pipes)
