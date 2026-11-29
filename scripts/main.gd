@@ -24,6 +24,7 @@ var state : State = State.READY
 var score : int = 0
 var scroll : int = 0
 var retries : int = 0
+var heard_drop : bool = false   # shooter: wave 1 waits for the music drop until it has played once
 
 @onready var screen_size : Vector2 = get_viewport().get_visible_rect().size
 @onready var bird = $bird
@@ -57,6 +58,7 @@ func _ready():
 	bird.get_node("powerups").status_changed.connect($hud.set_status)
 	$ground.hit.connect(_on_ground_hit)
 	$game_over.restart.connect(_on_retry)
+	Audio.drop.connect(_on_music_drop)
 	new_game()
 	set_state(State.TITLE)
 
@@ -86,7 +88,12 @@ func _update_music():
 		State.TITLE:
 			Audio.music("title")
 		_:
-			Audio.music("classic" if mode == Mode.CLASSIC else "shooter")
+			if mode == Mode.CLASSIC:
+				Audio.music("classic")
+			elif heard_drop:
+				Audio.music("shooter")
+			else:   # silent until the run starts, then the intro builds to the drop
+				Audio.music("shooter_intro" if state == State.PLAYING else "")
 
 func new_game():
 	scroll = 0
@@ -108,7 +115,9 @@ func start_game():
 	$pipes.start()
 	if mode == Mode.SHOOTER:
 		$pickups.start()
-		$waves.start_next_wave()
+		if heard_drop or not Audio.in_intro():
+			heard_drop = true
+			$waves.start_next_wave()
 		quips.event("start")
 
 func end_run():
@@ -230,6 +239,12 @@ func _on_combo_changed(multiplier: int):
 func _on_pickup_collected(kind: String):
 	bird.get_node("powerups").apply(kind)
 	quips.event("pickup", kind)
+
+# The music drop starts wave 1 of the first shooter run.
+func _on_music_drop():
+	if mode == Mode.SHOOTER and state == State.PLAYING and not heard_drop:
+		heard_drop = true
+		$waves.start_next_wave()
 
 func _on_wave_started(n: int, boss_name: String):
 	if boss_name != "":

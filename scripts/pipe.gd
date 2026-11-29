@@ -10,4 +10,3 @@ func _ready():
 
 func _on_score_zone_area_entered(_area):
 	scored.emit()
-	Audio.play("score")

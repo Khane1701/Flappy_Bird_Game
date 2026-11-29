@@ -193,10 +193,11 @@ const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills; ENEMY_TYPES
 const SAVE_PATH = "user://save.cfg"
 
 # Combo (shooter): kills less than COMBO_TIME apart chain up. Every COMBO_STEP kills in a chain
-# the score multiplier goes up by 1, up to COMBO_MAX. Getting hurt or waiting too long resets it.
+# the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.
+# Getting hurt or waiting too long resets it.
 const COMBO_TIME: float = 2.0
-const COMBO_STEP: int = 4
-const COMBO_MAX: int = 5
+const COMBO_STEP: int = 2
+const COMBO_MAX: int = 20
 const COMBO_COLOR: Color = Color(1, 0.85, 0.2)  # combo label and "+N" popups
 
 # --- Waves (Space Invaders, sideways) ---------------------------------------
@@ -449,7 +450,7 @@ const PICKUP_SPEED: float = 180.0
 
 const SFX = {
 	"flap": ["res://assets/Sound assets/SFX/sfxBird flap1.ogg", "res://assets/Sound assets/SFX/sfxBird flap2.ogg"],
-	"score": "res://assets/Sound assets/SFX/sfxCoin.ogg",
+	"score": "",  # passing a pipe
 	"shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
 	"enemy_shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
 	"enemy_hit": "res://assets/Sound assets/SFX/sfxHit.ogg",
@@ -471,9 +472,12 @@ const SFX = {
 	"game_over": "",
 }
 # Music loops. Played by game state. [intro, loop] plays the intro once, then loops.
+# Classic is silent. The first shooter run plays "shooter_intro"; its first wave starts on
+# the drop (intro -> loop). After the drop has been heard once, runs use "shooter".
 const MUSIC = {
 	"title": "res://assets/Sound assets/Menu BGM.ogg",
-	"classic": ["res://assets/Sound assets/Main BGM-First_transition.ogg", "res://assets/Sound assets/Main BGM Loop.ogg"],
+	"classic": "",
+	"shooter_intro": ["res://assets/Sound assets/Main BGM-First_transition.ogg", "res://assets/Sound assets/Main BGM Loop.ogg"],
 	"dialogue": "",
 	"shooter": "res://assets/Sound assets/Main BGM Loop.ogg",
 	"game_over": "",

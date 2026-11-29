@@ -4,6 +4,8 @@ extends Node
 # Names map to paths in Config.SFX / Config.MUSIC; empty paths are silent.
 # An SFX array picks a random variant; a MUSIC [intro, loop] pair plays the intro first.
 
+signal drop   # an [intro, loop] track just moved from its intro into the loop
+
 const VOICES : int = 12   # sounds that can overlap
 
 var _voices : Array[AudioStreamPlayer] = []
@@ -11,6 +13,7 @@ var _next : int = 0
 var _music : AudioStreamPlayer
 var _track : String = ""
 var _loop_after_intro : AudioStream = null
+var _fade : Tween
 var _cache = {}
 var _warned = {}
 
@@ -55,10 +58,12 @@ func music(track: String):
 	if stream and "loop" in stream:
 		stream.loop = true
 	_loop_after_intro = stream if intro else null
-	var t = create_tween()
+	if _fade:
+		_fade.kill()   # a newer request wins over a fade still in progress
+	_fade = create_tween()
 	if _music.playing:
-		t.tween_property(_music, "volume_db", -40.0, Config.MUSIC_FADE)
-	t.tween_callback(func():
+		_fade.tween_property(_music, "volume_db", -40.0, Config.MUSIC_FADE)
+	_fade.tween_callback(func():
 		_music.stop()
 		_music.volume_db = 0.0
 		_music.stream = intro if intro else stream
@@ -70,6 +75,11 @@ func _on_music_finished():
 		_music.stream = _loop_after_intro
 		_loop_after_intro = null
 		_music.play()
+		drop.emit()
+
+# True while an [intro, loop] track is (about to be) in its intro.
+func in_intro() -> bool:
+	return _loop_after_intro != null
 
 func _load(table: Dictionary, name: String) -> AudioStream:
 	if not table.has(name):
