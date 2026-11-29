@@ -250,8 +250,13 @@ const BOARD_NEW_BEST = "New best! You're #%d"
 const BOARD_EMPTY = "No scores yet. Be the first!"
 const BOARD_OFFLINE = "Leaderboard offline"
 const BOARD_ROW = "%d.  %s"   # rank, name (score is right-aligned)
-const BOARD_ME_COLOR: Color = Color(1, 0.85, 0.2)
-const BOARD_ERROR_COLOR: Color = Color(1, 0.5, 0.45)
+const BOARD_ERROR_COLOR: Color = Color8(200, 40, 30)
+# Board look, picked from the sprites: sand from the ground, orange + brown from the restart button.
+const BOARD_SAND: Color = Color8(222, 215, 152)
+const BOARD_SAND_DARK: Color = Color8(204, 194, 128)   # every other row, scrollbar track
+const BOARD_BROWN: Color = Color8(85, 48, 6)           # borders, text outlines
+const BOARD_ORANGE: Color = Color8(230, 97, 29)        # buttons
+const BOARD_ORANGE_DARK: Color = Color8(189, 78, 21)   # pressed buttons
 
 # Combo (shooter): a kill streak with no timeout. Every COMBO_STEP kills in a streak
 # the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.
