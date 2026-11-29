@@ -42,7 +42,7 @@ func _make_timer(cb: Callable) -> Timer:
 	return t
 
 func reset():
-	wave = 0
+	wave = Config.BOSS_EVERY - 1 if Config.DEBUG_BOSS != "" else 0
 	_boss_picks.clear()
 	alive = 0
 	_fire_timer.stop()
@@ -98,6 +98,8 @@ func wave_config(n: int) -> Dictionary:
 # The i-th boss of this run (0 = first). Laps are shuffled copies of BOSS_POOL; a lap
 # never starts with the boss that ended the last one.
 func _boss_pick(i: int) -> String:
+	if Config.DEBUG_BOSS != "":
+		return Config.DEBUG_BOSS
 	while _boss_picks.size() <= i:
 		var lap = Config.BOSS_POOL.duplicate()
 		lap.shuffle()

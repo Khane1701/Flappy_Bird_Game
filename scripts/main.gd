@@ -76,7 +76,9 @@ func _ready():
 		leaderboard.status.connect(board.set_status)
 		board.set_account(leaderboard.player_name())
 	$game_over.board.visible = leaderboard.enabled
-	if Save.shooter_unlocked():
+	if Config.DEBUG_BOSS != "":
+		leaderboard.url = ""   # test runs never reach the leaderboard
+	if Save.shooter_unlocked() or Config.DEBUG_BOSS != "":
 		mode = Mode.SHOOTER
 		heard_drop = true   # joke seen in an earlier session: no intro wait
 	new_game()
@@ -154,7 +156,7 @@ func end_run():
 	bird.flying = false
 	Audio.play("death")
 	var best_before = Save.best(SAVE_KEYS[mode])
-	var new_best = Save.submit(SAVE_KEYS[mode], score)
+	var new_best = Config.DEBUG_BOSS == "" and Save.submit(SAVE_KEYS[mode], score)
 	if mode == Mode.SHOOTER:
 		heard_drop = true   # retries skip the intro, even if this run ended before the drop
 		$game_over.show_result(score, max(score, best_before), new_best)

@@ -341,6 +341,9 @@ const WAVE_GEN = {
 	hp_every = 4,
 }
 const BOSS_EVERY: int = 5
+# Testing: a BOSSES name (e.g. "pipe_king") skips Flappy mode and opens the shooter on that
+# boss, and every boss wave is that boss. Leaderboard and best score are off. "" = normal game.
+const DEBUG_BOSS: String = ""
 # Bosses come in laps: each lap is BOSS_POOL in a random order (never the same boss twice
 # in a row), so every boss shows up once per lap.
 const BOSS_POOL = ["mothership", "overlord", "pipe_king"]
