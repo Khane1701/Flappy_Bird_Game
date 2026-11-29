@@ -5,6 +5,8 @@ extends CanvasLayer
 const LIFE_ICON = preload("res://assets/flappy_bird_assets/bird1.png")
 
 var _progress : ProgressBar
+var _progress_fade : Tween
+var _boss_up := false
 
 # The "next boss" bar along the bottom, under the boss hp bar. Built here, styled like it.
 func _ready():
@@ -88,9 +90,15 @@ func set_combo(multiplier: int):
 	$combo.scale = Vector2.ONE * 1.5
 	create_tween().tween_property($combo, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-# Hidden when hp is 0.
+# Hidden when hp is 0. The danger meter fades out while a boss is up.
 func set_boss(boss_name: String, hp: int, max_hp: int):
 	$boss.visible = hp > 0
+	if $boss.visible != _boss_up:
+		_boss_up = $boss.visible
+		if _progress_fade:
+			_progress_fade.kill()
+		_progress_fade = create_tween()
+		_progress_fade.tween_property(_progress, "modulate:a", 0.0 if _boss_up else 1.0, Config.BOSS_PROGRESS_FADE)
 	$boss.max_value = max_hp
 	$boss.value = hp
 	$boss/name.text = boss_name
