@@ -4,6 +4,8 @@ extends Node2D
 
 signal scored
 
+var number : int = 0   # spawn order this run (set by pipes.gd)
+
 func _ready():
 	$lower.position.y = Config.PIPE_GAP / 2
 	$upper.position.y = -Config.PIPE_GAP / 2

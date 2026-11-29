@@ -105,7 +105,6 @@ func new_game():
 	pipes_passed = 0
 	rigged = false
 	$pipes.layout = Config.CLASSIC_PIPES if mode == Mode.CLASSIC else []
-	$pipes.spacing = {Config.RIGGED_PIPE: Config.RIGGED_PIPE_SPACING} if mode == Mode.CLASSIC else {}
 	$ground.position.x = 0
 	$ground.reset_physics_interpolation()
 	add_score(-score)
@@ -184,6 +183,7 @@ func _unhandled_input(event):
 				check_top()
 
 func _physics_process(_delta):
+	_check_rig()
 	if state in [State.PLAYING, State.TITLE]:
 		scroll += Config.SCROLL_SPEED
 		if scroll >= int(screen_size.x):
@@ -237,11 +237,17 @@ func _on_ground_hit():
 	end_run()
 
 # Pipes only score in classic; from the shooter onward, score is enemies killed.
+# The joke needs classic to end: close to pipe RIGGED_PIPE, flapping stops working.
+func _check_rig():
+	if rigged or mode != Mode.CLASSIC or state != State.PLAYING:
+		return
+	var p = $pipes.get_pipe(Config.RIGGED_PIPE)
+	rigged = p != null and p.position.x - bird.position.x <= Config.RIGGED_DISTANCE
+
 func _on_pipe_scored():
 	pipes_passed += 1
 	if mode == Mode.CLASSIC:
 		add_score(Config.POINTS_PIPE)
-		rigged = pipes_passed >= Config.RIGGED_PIPE - 1   # the joke needs classic to end
 
 # Points x combo multiplier. Bosses (type has `attacks`) also drop `drops` pickups and shake.
 func _on_enemy_killed(pos: Vector2, type: Dictionary):

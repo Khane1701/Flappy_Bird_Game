@@ -9,7 +9,6 @@ const SPAWN_OFFSET : int = 100
 
 var center_y : float = 384.0   # set by main: middle of the play area
 var layout : Array = []   # fixed gap offsets for the first pipes (set by main); random after
-var spacing : Dictionary = {}   # pipe number -> spawn delay scale (set by main)
 var _count : int = 0
 var _timer : Timer
 
@@ -33,11 +32,17 @@ func spawn():
 	var pipe = pipe_scene.instantiate()
 	var offset = layout[_count] if _count < layout.size() else randi_range(-Config.PIPE_GAP_RANGE, Config.PIPE_GAP_RANGE)
 	_count += 1
-	if not _timer.is_stopped():   # delay until the next pipe
-		_timer.start(Config.PIPE_SPAWN_DELAY * spacing.get(_count + 1, 1.0))
+	pipe.number = _count
 	pipe.position = Vector2(get_viewport_rect().size.x + SPAWN_OFFSET, center_y + offset)
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
+
+# Pipe number n (1 = first this run), or null if not on screen.
+func get_pipe(n: int) -> Node2D:
+	for p in get_children():
+		if p is not Timer and p.number == n and not p.is_queued_for_deletion():
+			return p
+	return null
 
 func _physics_process(_delta):
 	if _timer.is_stopped():
