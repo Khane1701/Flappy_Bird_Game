@@ -27,7 +27,7 @@ var score : int = 0
 var scroll : int = 0
 var retries : int = 0
 var rigged : bool = false   # classic: flap input is ignored (see Config.RIGGED_PIPE)
-var heard_drop : bool = false   # shooter: wave 1 waits for the music drop until it has played once
+var heard_drop : bool = false   # shooter: only the first run's wave 1 waits for the music drop
 
 @onready var screen_size : Vector2 = get_viewport().get_visible_rect().size
 @onready var bird = $bird
@@ -154,6 +154,7 @@ func end_run():
 	var best_before = Save.best(SAVE_KEYS[mode])
 	var new_best = Save.submit(SAVE_KEYS[mode], score)
 	if mode == Mode.SHOOTER:
+		heard_drop = true   # retries skip the intro, even if this run ended before the drop
 		$game_over.show_result(score, max(score, best_before), new_best)
 		set_state(State.DEAD)
 		leaderboard.submit(score, $waves.wave, Time.get_ticks_msec() - run_started_ms)

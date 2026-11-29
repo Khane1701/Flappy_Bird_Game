@@ -611,7 +611,7 @@ const SFX = {
 }
 # Music loops. Played by game state. [intro, loop] plays the intro once, then loops.
 # Classic is silent. The first shooter run plays "shooter_intro"; its first wave starts on
-# the drop (intro -> loop). After the drop has been heard once, runs use "shooter".
+# the drop (intro -> loop). Every later run (retries too) uses "shooter" and starts at once.
 const MUSIC = {
 	"title": "res://assets/Sound assets/Menu BGM.ogg",
 	"classic": "",
