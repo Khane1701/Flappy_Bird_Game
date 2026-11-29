@@ -286,12 +286,13 @@ const WAVE_GEN = {
 	hp_every = 4,
 }
 const BOSS_EVERY: int = 5
-const BOSS_ORDER = ["mothership", "overlord"]
+const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
 # its `attacks` in order, waiting `pause` [min, max] s between them.
 # Below `rage_at` of its hp it turns `rage_tint` and attacks `rage_speedup` x faster.
-# Each time it comes back its hp is multiplied by `hp_growth`. `drops` = guaranteed pickups.
+# Bosses come in BOSS_ORDER and loop. Each time one comes back its hp is multiplied by
+# `hp_growth`, and BOSS_LOOP scales the rest. `drops` = guaranteed pickups.
 #   spread   one volley: `shots` angles (aimed at the bird if `aim`)
 #   burst    `count` aimed shots, `interval` s apart
 #   spiral   `count` shots, `interval` s apart, angle going from `from` by `step` degrees
@@ -300,6 +301,8 @@ const BOSS_ORDER = ["mothership", "overlord"]
 #            `warn` s, then fires a `width` px laser to the left edge for `time` s
 #   charge   shakes for `windup` s while lining up with the bird (`track` px/s), then rams
 #            left at `speed` px/s until its centre reaches x = `reach`, and eases back
+#   wall     `count` full-height walls of bullets, `interval` s apart: one every `spacing` px,
+#            except a `gap` px opening at a random height (fly through it, like a pipe)
 const BOSSES = {
 	"mothership":
 	{
@@ -374,7 +377,38 @@ const BOSSES = {
 			{kind = "spiral", count = 18, interval = 0.05, from = 80.0, step = -9.0, speed = 360.0},
 		],
 	},
+	"pipe_king":
+	{
+		name = "THE PIPE KING",
+		hp = 70,
+		hp_growth = 1.5,
+		points = 40,
+		drops = 3,
+		tint = Color(0.45, 0.85, 0.3),
+		rage_tint = Color(0.9, 1, 0.2),
+		sprite = "",
+		scale = 3.8,
+		sweep_speed = 0.6,
+		sweep_range = 240.0,
+		pause = [0.8, 1.3],
+		rage_at = 0.5,
+		rage_speedup = 1.4,
+		max_minions = 4,
+		attacks =
+		[
+			{kind = "wall", count = 1, interval = 0.0, gap = 200.0, spacing = 42.0, speed = 300.0},
+			{kind = "spread", shots = [-30.0, -15.0, 0.0, 15.0, 30.0], aim = true, speed = 400.0},
+			{kind = "wall", count = 3, interval = 0.9, gap = 190.0, spacing = 42.0, speed = 320.0},
+			{kind = "summon", type = "diver", count = 3},
+			{kind = "burst", count = 6, interval = 0.12, speed = 540.0},
+			{kind = "wall", count = 2, interval = 0.5, gap = 180.0, spacing = 42.0, speed = 380.0},
+			{kind = "charge", windup = 0.6, track = 280.0, speed = 900.0, reach = 180.0},
+		],
+	},
 }
+# Per lap through BOSS_ORDER (multiplied once per lap): bosses fire faster bullets, wait
+# less between attacks, sweep faster and are worth more points.
+const BOSS_LOOP = {bullet_speed = 1.12, pause = 0.88, sweep_speed = 1.1, points = 1.5}
 const ROW_GAP: float = 90.0
 const COL_GAP: float = 90.0
 const RIGHT_MARGIN: float = 80.0

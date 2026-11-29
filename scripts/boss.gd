@@ -82,6 +82,9 @@ func _attack(a: Dictionary):
 		"charge":
 			_start_move(a)
 			_phase = 0
+		"wall":
+			for i in a.count:
+				_queue.append([i * a.interval, func(): _wall(a)])
 
 func _start_move(a: Dictionary):
 	_move = a
@@ -132,6 +135,18 @@ func _aim() -> Vector2:
 	if is_instance_valid(target) and target.global_position.x < global_position.x:
 		return global_position.direction_to(target.global_position)
 	return Vector2.LEFT
+
+# A column of bullets down the whole play area with one gap, at a random height.
+func _wall(a: Dictionary):
+	var height : float = get_parent().play_height
+	var gap_y = randf_range(a.gap, height - a.gap)
+	var x = global_position.x - 40.0 * scale.x
+	var y = a.spacing / 2
+	while y < height:
+		if abs(y - gap_y) > a.gap / 2:
+			shoot.emit(Vector2(x, y), Vector2.LEFT * a.speed)
+		y += a.spacing
+	Audio.play("enemy_shoot")
 
 func _shoot(dir: Vector2, speed: float):
 	shoot.emit(global_position + dir * 40.0, dir * speed)

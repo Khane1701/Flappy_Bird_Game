@@ -74,7 +74,9 @@ func start_next_wave():
 static func wave_config(n: int) -> Dictionary:
 	if n % Config.BOSS_EVERY == 0:
 		var i = n / Config.BOSS_EVERY - 1
-		return {boss = Config.BOSSES[Config.BOSS_ORDER[i % Config.BOSS_ORDER.size()]], repeat = i / Config.BOSS_ORDER.size()}
+		var lap = i / Config.BOSS_ORDER.size()
+		var boss = _boss_for_lap(Config.BOSSES[Config.BOSS_ORDER[i % Config.BOSS_ORDER.size()]], lap)
+		return {boss = boss, repeat = lap, bullet = pow(Config.BOSS_LOOP.bullet_speed, lap)}
 	if n <= Config.WAVES.size():
 		return Config.WAVES[n - 1].merged({hp = 0, bullet = 1.0})
 	var g : Dictionary = Config.WAVE_GEN
@@ -86,6 +88,17 @@ static func wave_config(n: int) -> Dictionary:
 		hp = (level - 1) / g.hp_every,
 		bullet = min(g.bullet_max, 1.0 + g.bullet_speedup * level),
 	}
+
+# A boss entry scaled for its lap through BOSS_ORDER (0 = first time). Bullet speed is
+# scaled through the wave's `bullet` multiplier instead.
+static func _boss_for_lap(b: Dictionary, lap: int) -> Dictionary:
+	var s = b.duplicate()
+	var k = Config.BOSS_LOOP
+	s.hp = int(b.hp * pow(b.hp_growth, lap))
+	s.points = int(b.points * pow(k.points, lap))
+	s.sweep_speed = b.sweep_speed * pow(k.sweep_speed, lap)
+	s.pause = [b.pause[0] * pow(k.pause, lap), b.pause[1] * pow(k.pause, lap)]
+	return s
 
 # Rolls the top half by weight and mirrors it, so formations look designed.
 static func _random_rows(count: int) -> Array:
@@ -125,7 +138,7 @@ func _spawn_boss():
 	var slot = Vector2(width - Config.RIGHT_MARGIN - 40, play_height / 2)
 	var e = enemy_scene.instantiate()
 	e.set_script(BOSS_SCRIPT)
-	_setup(e, b, slot, slot + Vector2(width / 2, 0), int(b.hp * pow(b.hp_growth, _cfg.repeat)))
+	_setup(e, b, slot, slot + Vector2(width / 2, 0), b.hp)
 	e.hp_changed.connect(func(hp, max_hp): boss_hp.emit(b.name, hp, max_hp))
 	e.summon.connect(_on_summon.bind(b.get("max_minions", 4)))
 	boss_hp.emit(b.name, e.hp, e.hp)
