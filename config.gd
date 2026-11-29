@@ -42,7 +42,9 @@ const BOSS_PROGRESS_COLOR: Color = Color(1, 0.75, 0.2)
 #   at       key -> line, always said when the event fires with that key
 #   chance   probability of saying one of `lines` for any other key
 #   lines    random pool
-#   interrupt   random lines ignore QUIP_COOLDOWN
+#   interrupt   cuts off the current line; random lines also ignore QUIP_COOLDOWN
+# Otherwise lines never cut each other off: a random line is skipped while the bubble
+# is busy, and an `at` line waits (only the newest one, for up to QUIP_PENDING_TIME).
 # A line is a String, an Array of Strings said one after another, or {one_of = [...]}
 # to say just one of them, picked at random.
 # What the key is, per event:
@@ -89,7 +91,7 @@ const QUIPS = {
 	"hurt":
 	{
 		at = {1: {one_of = ["Last feather!", "Emergency alert!", "Not panicking at all."]}},
-		chance = 0.35,
+		chance = 0.2,
 		lines = ["Ouch!", "Hey!", "Watch it!", "My wing!", "F*CK!"]
 	},
 	"death":
@@ -116,7 +118,7 @@ const QUIPS = {
 				]
 			}
 		},
-		chance = 0.2,
+		chance = 0.12,
 		lines = ["Ooh, shiny.", "Mine!", "Yoink."]
 	},
 	"combo": {at = {3: "I'm on fire!", 5: "MAXIMUM BIRD."}},
@@ -133,8 +135,10 @@ const QUIPS = {
 		lines = ["New record. Obviously.", "Frame that score.", "Told you I'm good."]
 	},
 }
-const QUIP_TIME: float = 1.4  # seconds a line stays after it finishes typing
-const QUIP_COOLDOWN: float = 4.0  # random lines wait this long after any quip
+const QUIP_TIME: float = 2.0  # seconds a line stays after it finishes typing
+const QUIP_COOLDOWN: float = 8.0  # random lines wait this long after any quip
+const QUIP_GAP: float = 0.8  # quiet time between two lines
+const QUIP_PENDING_TIME: float = 4.0  # a fixed line that has to wait is dropped after this
 const QUIP_MAX_WIDTH: float = 280.0
 const QUIP_FONT_SIZE: int = 20
 

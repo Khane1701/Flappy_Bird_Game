@@ -11,6 +11,9 @@ var _queue : Array = []
 var _left : float = 0.0      # seconds until the current line hides
 var _shown : float = 0.0     # typed characters
 var _cooldown : float = 0.0  # random lines wait for this
+var _gap : float = 0.0       # quiet time after a line hides, before the next one
+var _pending = null          # one fixed line waiting for the bubble to free up
+var _pending_left : float = 0.0
 
 func _ready():
 	layer = 3
@@ -37,14 +40,22 @@ func _ready():
 func event(name: String, key = null) -> bool:
 	var cfg : Dictionary = Config.QUIPS.get(name, {})
 	var at : Dictionary = cfg.get("at", {})
+	var interrupt : bool = cfg.get("interrupt", false)
 	if key != null and at.has(key):
-		say(at[key])
+		if interrupt or not _busy():
+			say(at[key])
+		else:  # wait for the current line instead of cutting it off; newest wins
+			_pending = at[key]
+			_pending_left = Config.QUIP_PENDING_TIME
 		return true
-	var can_talk = _cooldown <= 0.0 or cfg.get("interrupt", false)
+	var can_talk = interrupt or (_cooldown <= 0.0 and not _busy())
 	if cfg.has("lines") and can_talk and randf() < cfg.get("chance", 1.0):
 		say(cfg.lines.pick_random())
 		return true
 	return false
+
+func _busy() -> bool:
+	return visible or _gap > 0.0
 
 # Milestones (score...): says the highest `at` key passed going from `old` to `new`.
 func crossed(name: String, old: int, new: int):
@@ -61,15 +72,18 @@ func say(line):
 		line = line.one_of.pick_random()
 	_queue = line.duplicate() if line is Array else [line]
 	_cooldown = Config.QUIP_COOLDOWN
+	_pending = null
 	_next()
 
 func clear():
 	_queue.clear()
+	_pending = null
 	hide()
 
 func _next():
 	if _queue.is_empty():
 		hide()
+		_gap = Config.QUIP_GAP
 		return
 	var text : String = _queue.pop_front()
 	_label.text = text
@@ -86,6 +100,12 @@ func _next():
 func _process(delta):
 	_cooldown -= delta
 	if not visible:
+		_gap -= delta
+		_pending_left -= delta
+		if _pending != null and _pending_left <= 0.0:
+			_pending = null
+		elif _pending != null and _gap <= 0.0:
+			say(_pending)
 		return
 	if _label.visible_characters != -1:
 		var before = _label.visible_characters
