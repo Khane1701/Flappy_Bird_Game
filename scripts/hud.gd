@@ -34,9 +34,9 @@ func _ready():
 	_progress.visible = false
 	add_child(_progress)
 
-func set_boss_progress(fraction: float, boss_name: String):
+func set_boss_progress(fraction: float, _boss_name: String):
 	create_tween().tween_property(_progress, "value", fraction, 0.25)
-	_progress.get_node("name").text = Config.BOSS_PROGRESS_TEXT % boss_name
+	_progress.get_node("name").text = Config.BOSS_PROGRESS_TEXT
 
 func show_boss_progress(on: bool):
 	_progress.visible = on

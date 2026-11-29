@@ -35,7 +35,7 @@ const BEST_TEXT = "BEST %d"
 const NEW_BEST_TEXT = "NEW BEST!"
 const COMBO_TEXT = "x%d COMBO"
 const BOSS_BANNER = "WARNING\n%s"
-const BOSS_PROGRESS_TEXT = "NEXT: %s"   # bar at the bottom, fills toward the next boss
+const BOSS_PROGRESS_TEXT = "DANGER METER"   # bar at the bottom, fills toward the next boss
 const BOSS_PROGRESS_COLOR: Color = Color(1, 0.75, 0.2)
 
 # Quips: short lines the bird says in a small bubble, without pausing the game.
