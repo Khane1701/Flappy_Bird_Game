@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Break the Classic jam submission: web export, ZIP, and the email text.
-#   ./make_submission.sh
+#   ./make_submission.sh [hosted-link]
 # Output goes to build/submission/ (gitignored). Edit the details below as needed.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,6 +14,7 @@ MEMBERS=(
 	"Jonas Anansi (Đoàn Ngọc Khánh Quan)"
 	"Dana Difilipantonio"
 )
+LINK="${1:-}"   # the itch.io page; left out of the email when empty
 
 CONTROLS_DESKTOP="Space, W, Up arrow or left click to flap"
 CONTROLS_MOBILE="Tap to flap"
@@ -60,7 +61,8 @@ Here is our Break the Classic submission.
 Team: $TEAM ($(IFS=,; echo "${MEMBERS[*]}" | sed 's/,/, /g'))
 Game: $TITLE
 Controls: $CONTROLS_DESKTOP (desktop), $CONTROLS_MOBILE (mobile)
-ZIP: attached ($ZIP_NAME)
+${LINK:+Play: $LINK
+}ZIP: attached ($ZIP_NAME)
 
 Credits:
 $(bullets "${CREDITS[@]}")
