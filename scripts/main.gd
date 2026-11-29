@@ -27,7 +27,7 @@ var score : int = 0
 var scroll : int = 0
 var retries : int = 0
 var rigged : bool = false   # classic: flap input is ignored (see Config.RIGGED_PIPE)
-var heard_drop : bool = false   # shooter: only the first run's wave 1 waits for the music drop
+var heard_drop : bool = false   # shooter: only the run right after the joke waits for the music drop
 
 @onready var screen_size : Vector2 = get_viewport().get_visible_rect().size
 @onready var bird = $bird
@@ -78,6 +78,7 @@ func _ready():
 	$game_over.board.visible = leaderboard.enabled
 	if Save.shooter_unlocked():
 		mode = Mode.SHOOTER
+		heard_drop = true   # joke seen in an earlier session: no intro wait
 	new_game()
 	set_state(State.TITLE)
 
