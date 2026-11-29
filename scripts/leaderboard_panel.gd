@@ -26,6 +26,9 @@ var _status := Label.new()
 var _scroll := ScrollContainer.new()
 var _rows := VBoxContainer.new()
 var _me : String = ""
+# Mobile web: the on-screen keyboard covers the fields, so tapping one opens the browser's own
+# text prompt instead, which stays readable. Off if the page blocks dialogs (see _prompt_into).
+var _native_prompt : bool = OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 func _init():
 	theme = _make_theme()
@@ -41,6 +44,8 @@ func _init():
 		edit.custom_minimum_size.y = INPUT_HEIGHT
 		edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		edit.text_submitted.connect(func(_t): _submit())
+		edit.virtual_keyboard_enabled = not _native_prompt
+		edit.focus_entered.connect(_prompt_into.bind(edit))
 		_sign_in.add_child(edit)
 	_name_edit.placeholder_text = Config.BOARD_NAME_HINT
 	_name_edit.max_length = 12
@@ -152,6 +157,28 @@ func _submit():
 		_password_edit.grab_focus()
 	else:
 		login_requested.emit(_name_edit.text.strip_edges(), _password_edit.text)
+
+# Asks for the field's text with window.prompt() and submits like Enter would (OK only).
+# A blocked dialog (e.g. a sandboxed iframe) returns at once: then type in the field instead.
+func _prompt_into(edit: LineEdit):
+	if not _native_prompt:
+		return
+	var started = Time.get_ticks_msec()
+	var current = "" if edit.secret else edit.text
+	var result = JavaScriptBridge.eval(
+		"prompt(%s, %s)" % [JSON.stringify(edit.placeholder_text), JSON.stringify(current)]
+	)
+	if result == null and Time.get_ticks_msec() - started < 100:
+		_native_prompt = false
+		for e in [_name_edit, _password_edit]:
+			e.virtual_keyboard_enabled = true
+		edit.release_focus.call_deferred()  # the next tap opens the normal keyboard
+		return
+	edit.release_focus.call_deferred()
+	if result != null:
+		edit.text = str(result).left(edit.max_length)
+		if edit.text.strip_edges() != "":
+			_submit.call_deferred()
 
 func _label(text: String, font_size: int) -> Label:
 	var l = Label.new()
