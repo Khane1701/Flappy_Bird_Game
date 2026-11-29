@@ -8,7 +8,8 @@ extends Node
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
 # Tuning, text and audio paths live in res://config.gd.
 # Best scores are saved per mode (save.gd).
-# CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good.
+# CLASSIC is plain flappy bird. The first death plays the intro and switches to SHOOTER for good;
+# that is saved, so later launches start in SHOOTER.
 
 enum Mode { CLASSIC, SHOOTER }
 enum State { READY, PLAYING, DIALOGUE, DEAD, TITLE }   # TITLE only once, at launch
@@ -59,6 +60,8 @@ func _ready():
 	$ground.hit.connect(_on_ground_hit)
 	$game_over.restart.connect(_on_retry)
 	Audio.drop.connect(_on_music_drop)
+	if Save.shooter_unlocked():
+		mode = Mode.SHOOTER
 	new_game()
 	set_state(State.TITLE)
 
@@ -143,6 +146,7 @@ func end_run():
 	$dialogue.play(Config.INTRO_DIALOGUE, bird.position)
 	await $dialogue.finished
 	mode = Mode.SHOOTER
+	Save.unlock_shooter()
 	new_game()
 
 # Hints follow the device in use ("Tap" vs "Press Space").

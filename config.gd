@@ -18,7 +18,7 @@ const INPUT_VERB = {"touch": "Tap", "keys": "Press Space"}
 
 # Title screen. The subtitle is the setup for the twist.
 const GAME_TITLE = "LITERALLY JUST FLAPPY BIRD"
-const TITLE_SUBTITLE = "I promise nothing else happens."
+const TITLE_SUBTITLE = "No funny business here. Promise."
 const TITLE_HINT = "%s to flap"
 const TITLE_FADE: float = 0.35  # seconds the title takes to fade out
 const HOVER_RANGE: float = 10.0  # px the bird bobs on the title / ready screen
