@@ -113,7 +113,8 @@ func _attack(a: Dictionary):
 			_crusher(a)
 
 # One beam of a "beam" attack. pod = null: from the mouth, left to the screen edge.
-# pod = a point on the art (art pixels from the sprite's center): fires outward through it.
+# pod = a point on the art (art pixels from the sprite's center): fires from the core
+# outward through it, drawn behind the boss so the art stays visible.
 func _beam(a: Dictionary, pod):
 	var beam = BEAM.new()
 	beam.cfg = a
@@ -122,7 +123,7 @@ func _beam(a: Dictionary, pod):
 		beam.position = Vector2(-20, 0)
 		beam.length = global_position.x - 20 * scale.x
 	else:
-		beam.position = pod * Config.ART_SCALE / scale.x
+		beam.show_behind_parent = true
 		beam.rotation = pod.angle() + PI   # the beam is drawn toward -x
 		beam.length = 1400.0               # past any screen edge
 	add_child(beam)
