@@ -192,10 +192,9 @@ const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills; ENEMY_TYPES
 # Best score per mode. On web, user:// is the browser's IndexedDB, so it survives reloads.
 const SAVE_PATH = "user://save.cfg"
 
-# Combo (shooter): kills less than COMBO_TIME apart chain up. Every COMBO_STEP kills in a chain
+# Combo (shooter): a kill streak with no timeout. Every COMBO_STEP kills in a streak
 # the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.
-# Getting hurt or waiting too long resets it.
-const COMBO_TIME: float = 2.0
+# Only getting hurt resets it.
 const COMBO_STEP: int = 2
 const COMBO_MAX: int = 20
 const COMBO_COLOR: Color = Color(1, 0.85, 0.2)  # combo label and "+N" popups
