@@ -41,7 +41,8 @@ const BOSS_BANNER = "WARNING\n%s"
 #   chance   probability of saying one of `lines` for any other key
 #   lines    random pool
 #   interrupt   random lines ignore QUIP_COOLDOWN
-# A line is a String, or an Array of Strings said one after another.
+# A line is a String, an Array of Strings said one after another, or {one_of = [...]}
+# to say just one of them, picked at random.
 # What the key is, per event:
 #   pipes / kills   score reached (classic / shooter); milestones fire once per run
 #   wave            wave number
@@ -85,7 +86,7 @@ const QUIPS = {
 	},
 	"hurt":
 	{
-		at = {1: ["Last feather!", "Emergency alert!", "Not panicking at all."]},
+		at = {1: {one_of = ["Last feather!", "Emergency alert!", "Not panicking at all."]}},
 		chance = 0.35,
 		lines = ["Ouch!", "Hey!", "Watch it!", "My wing!", "F*CK!"]
 	},

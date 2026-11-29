@@ -55,8 +55,10 @@ func crossed(name: String, old: int, new: int):
 	if best != null:
 		event(name, best)
 
-# A String, or an Array of Strings said one after another.
+# A String, an Array of Strings said one after another, or {one_of = [...]}.
 func say(line):
+	if line is Dictionary:
+		line = line.one_of.pick_random()
 	_queue = line.duplicate() if line is Array else [line]
 	_cooldown = Config.QUIP_COOLDOWN
 	_next()
