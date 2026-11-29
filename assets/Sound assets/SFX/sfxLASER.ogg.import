@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://mcldl4b1e154"
+path="res://.godot/imported/sfxLASER.ogg-90ae0ba24fb241ffd35826fb098ecd4d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/Sound assets/SFX/sfxLASER.ogg"
+dest_files=["res://.godot/imported/sfxLASER.ogg-90ae0ba24fb241ffd35826fb098ecd4d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

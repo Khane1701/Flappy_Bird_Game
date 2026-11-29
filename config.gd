@@ -445,22 +445,23 @@ const PICKUP_SPEED: float = 180.0
 # --- Audio ------------------------------------------------------------------
 # Put files anywhere under res:// (e.g. assets/sfx/flap.wav) and set the path.
 # Empty paths stay silent, so you can fill these in one at a time.
+# SFX: an array of paths picks a random variant each play.
 
 const SFX = {
-	"flap": "",
-	"score": "",
-	"shoot": "",
-	"enemy_shoot": "",
-	"enemy_hit": "",
-	"enemy_die": "",
-	"pipe_hit": "",
+	"flap": ["res://assets/Sound assets/SFX/sfxBird flap1.ogg", "res://assets/Sound assets/SFX/sfxBird flap2.ogg"],
+	"score": "res://assets/Sound assets/SFX/sfxCoin.ogg",
+	"shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
+	"enemy_shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
+	"enemy_hit": "res://assets/Sound assets/SFX/sfxHit.ogg",
+	"enemy_die": "res://assets/Sound assets/SFX/sfxHit.ogg",
+	"pipe_hit": "res://assets/Sound assets/SFX/sfxHit.ogg",
 	"pipe_break": "",
-	"pickup": "",
+	"pickup": "res://assets/Sound assets/SFX/sfxCoin.ogg",
 	"shield_hit": "",
 	"shield_break": "",
 	"reflect": "",
 	"powerup_end": "",
-	"hurt": "",
+	"hurt": "res://assets/Sound assets/SFX/sfxBird get hit.ogg",
 	"death": "",
 	"wave": "",
 	"enemy_dive": "",
@@ -469,12 +470,12 @@ const SFX = {
 	"blip": "",  # dialogue typing
 	"game_over": "",
 }
-# Music loops. Played by game state.
+# Music loops. Played by game state. [intro, loop] plays the intro once, then loops.
 const MUSIC = {
-	"title": "",
-	"classic": "",
+	"title": "res://assets/Sound assets/Menu BGM.ogg",
+	"classic": ["res://assets/Sound assets/Main BGM-First_transition.ogg", "res://assets/Sound assets/Main BGM Loop.ogg"],
 	"dialogue": "",
-	"shooter": "",
+	"shooter": "res://assets/Sound assets/Main BGM Loop.ogg",
 	"game_over": "",
 }
 const MUSIC_VOLUME_DB: float = -6.0

@@ -2,6 +2,7 @@ extends Node
 
 # Autoload "Audio". Sound harness: Audio.play("flap"), Audio.music("shooter").
 # Names map to paths in Config.SFX / Config.MUSIC; empty paths are silent.
+# An SFX array picks a random variant; a MUSIC [intro, loop] pair plays the intro first.
 
 const VOICES : int = 12   # sounds that can overlap
 
@@ -9,6 +10,7 @@ var _voices : Array[AudioStreamPlayer] = []
 var _next : int = 0
 var _music : AudioStreamPlayer
 var _track : String = ""
+var _loop_after_intro : AudioStream = null
 var _cache = {}
 var _warned = {}
 
@@ -23,6 +25,7 @@ func _ready():
 		_voices.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Music"
+	_music.finished.connect(_on_music_finished)
 	add_child(_music)
 
 func play(sound: String):
@@ -36,22 +39,37 @@ func play(sound: String):
 	p.play()
 
 # Crossfades to a track; "" fades out. Re-requesting the current track does nothing.
+# A track of [intro, loop] plays the intro once, then the loop.
 func music(track: String):
 	if track == _track:
 		return
 	_track = track
-	var stream = _load(Config.MUSIC, track) if track != "" else null
+	var entry = Config.MUSIC.get(track, "") if track != "" else ""
+	var intro : AudioStream = null
+	var stream : AudioStream = null
+	if entry is Array:
+		intro = _load_path(entry[0])
+		stream = _load_path(entry[1])
+	else:
+		stream = _load(Config.MUSIC, track) if track != "" else null
 	if stream and "loop" in stream:
 		stream.loop = true
+	_loop_after_intro = stream if intro else null
 	var t = create_tween()
 	if _music.playing:
 		t.tween_property(_music, "volume_db", -40.0, Config.MUSIC_FADE)
 	t.tween_callback(func():
 		_music.stop()
 		_music.volume_db = 0.0
-		_music.stream = stream
-		if stream:
+		_music.stream = intro if intro else stream
+		if _music.stream:
 			_music.play())
+
+func _on_music_finished():
+	if _loop_after_intro:
+		_music.stream = _loop_after_intro
+		_loop_after_intro = null
+		_music.play()
 
 func _load(table: Dictionary, name: String) -> AudioStream:
 	if not table.has(name):
@@ -59,7 +77,12 @@ func _load(table: Dictionary, name: String) -> AudioStream:
 			_warned[name] = true
 			push_warning("Audio: '%s' is not listed in config.gd" % name)
 		return null
-	var path : String = table[name]
+	var path = table[name]
+	if path is Array:
+		path = path.pick_random() if not path.is_empty() else ""
+	return _load_path(path)
+
+func _load_path(path: String) -> AudioStream:
 	if path == "":
 		return null
 	if not _cache.has(path):
