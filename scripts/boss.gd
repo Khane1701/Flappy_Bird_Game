@@ -8,7 +8,7 @@ extends "res://scripts/enemy.gd"
 
 signal hp_changed(hp, max_hp)
 signal summon(type_name, count, pos)   # waves.gd spawns the minions
-signal pipe(x, y, gap)                 # main's pipes.gd spawns a scrolling pipe pair
+signal pipe(x, y, gap, fade)           # main's pipes.gd spawns a scrolling pipe pair
 
 const BEAM = preload("res://scripts/effects/beam.gd")
 const PIPE = preload("res://scenes/pipe.tscn")
@@ -23,6 +23,8 @@ var _move : Dictionary = {}    # attack that owns movement (beam / charge), empt
 var _move_t : float = 0.0
 var _phase : int = 0           # charge: 0 windup, 1 dash, 2 return
 var _hold_y : float            # charge: locked lane
+var _tell : float = 0.0        # telegraph time left before _pending fires
+var _pending : Dictionary = {}
 
 func _ready():
 	super()
@@ -42,11 +44,26 @@ func _physics_process(delta):
 	if not _queue.is_empty():
 		_run_queue(delta)
 		return
+	if not _pending.is_empty():
+		_telegraph(delta)
+		return
 	_pause -= delta
 	if _pause <= 0.0:
 		_pause = _roll(type.pause)
-		_attack(type.attacks[_next_attack])
+		_pending = type.attacks[_next_attack]
+		_tell = Config.BOSS_TELEGRAPH
 		_next_attack = (_next_attack + 1) % type.attacks.size()
+
+# Every attack is announced: the boss flashes bright for Config.BOSS_TELEGRAPH s first.
+func _telegraph(delta):
+	_tell -= delta
+	var lit = 1.0 + 0.9 * (0.5 + 0.5 * sin(_tell * 40.0))
+	$Sprite2D.self_modulate = Color(lit, lit, lit)
+	if _tell <= 0.0:
+		$Sprite2D.self_modulate = Color.WHITE
+		var a = _pending
+		_pending = {}
+		_attack(a)
 
 func _sweep_pos() -> Vector2:
 	return slot + Vector2(0, sin(_sweep) * type.sweep_range)
@@ -84,12 +101,18 @@ func _attack(a: Dictionary):
 		"charge":
 			_start_move(a)
 			_phase = 0
+			var line = BEAM.new()   # warning line along the lane it will ram
+			line.cfg = {warn = a.windup, time = 0.0, width = 24.0 * scale.y, color = type.rage_tint}
+			line.scale = Vector2.ONE / scale
+			line.position = Vector2(-20, 0)
+			line.length = global_position.x - 20 * scale.x
+			add_child(line)
 		"wall":
 			for i in a.count:
 				_queue.append([i * a.interval, func(): _wall(a)])
 		"pipes":
 			for i in a.count:
-				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x, _gap_y(a.gap), a.gap)])
+				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x, _gap_y(a.gap), a.gap, a.fade)])
 		"crusher":
 			_crusher(a)
 
@@ -110,8 +133,9 @@ func _run_move(delta):
 				_end_move()
 		"charge":
 			match _phase:
-				0:
-					position.y = move_toward(position.y, _target_y(), a.track * delta)
+				0:   # tracks the bird, then locks its lane for the last part of the windup
+					if _move_t < a.windup * a.lock:
+						position.y = move_toward(position.y, _target_y(), a.track * delta)
 					$Sprite2D.position = Vector2(randf_range(-4, 4), randf_range(-4, 4))
 					if _move_t >= a.windup:
 						$Sprite2D.position = Vector2.ZERO
@@ -148,19 +172,18 @@ func _gap_y(gap: float) -> float:
 	var height : float = get_parent().play_height
 	return randf_range(gap / 2 + 40.0, height - gap / 2 - 40.0)
 
-# A pipe pair closes in from the top and bottom on the bird's column, holds, then pulls out.
+# A pipe pair on the bird's column: a harmless ghost for `warn` s showing where the gap
+# will be, then solid for `time` s, then it fades away.
 func _crusher(a: Dictionary):
 	var p = PIPE.instantiate()
 	p.gap = a.gap
 	var x = target.global_position.x if is_instance_valid(target) else 100.0
 	p.position = get_parent().to_local(Vector2(x, _gap_y(a.gap)))
 	get_parent().add_child(p)
-	var open = get_viewport_rect().size.y   # halves start off screen
-	p.set_opening(open)
-	var t = p.create_tween()
-	t.tween_method(p.set_opening, open, a.gap / 2, a.warn).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var t = p.fade_in(a.warn)
 	t.tween_interval(a.time)
-	t.tween_method(p.set_opening, a.gap / 2, open, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(p.set_solid.bind(false))
+	t.tween_property(p, "modulate:a", 0.0, 0.3)
 	t.tween_callback(p.queue_free)
 	Audio.play("pipe_hit")
 

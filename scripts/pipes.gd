@@ -39,13 +39,14 @@ func spawn():
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
 
-# A pipe pair at x, its gap centred on y. Scrolls like the rest.
-func spawn_at(x: float, y: float, gap: float):
+# A pipe pair at x, its gap centred on y, fading in over `fade` s. Scrolls like the rest.
+func spawn_at(x: float, y: float, gap: float, fade: float):
 	var pipe = pipe_scene.instantiate()
 	pipe.gap = gap
 	pipe.position = Vector2(x, y)
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
+	pipe.fade_in(fade)
 
 # Pipe number n (1 = first this run), or null if not on screen.
 func get_pipe(n: int) -> Node2D:

@@ -287,9 +287,11 @@ const WAVE_GEN = {
 }
 const BOSS_EVERY: int = 5
 const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
+const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
-# its `attacks` in order, waiting `pause` [min, max] s between them.
+# its `attacks` in order, waiting `pause` [min, max] s between them. Before each attack it
+# flashes for BOSS_TELEGRAPH s.
 # Below `rage_at` of its hp it turns `rage_tint` and attacks `rage_speedup` x faster.
 # Bosses come in BOSS_ORDER and loop. Each time one comes back its hp is multiplied by
 # `hp_growth`, and BOSS_LOOP scales the rest. `drops` = guaranteed pickups.
@@ -299,14 +301,16 @@ const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
 #   summon   `count` enemies of `type` join the fight (never more than `max_minions` alive)
 #   beam     slides toward the bird's lane at `track` px/s while a warning line flashes for
 #            `warn` s, then fires a `width` px laser to the left edge for `time` s
-#   charge   shakes for `windup` s while lining up with the bird (`track` px/s), then rams
-#            left at `speed` px/s until its centre reaches x = `reach`, and eases back
+#   charge   shakes for `windup` s with a warning line along its lane, lining up with the bird
+#            (`track` px/s) for the first `lock` fraction of it, then holding that lane; then
+#            rams left at `speed` px/s until its centre reaches x = `reach`, and eases back
 #   wall     `count` full-height walls of bullets, `interval` s apart: one every `spacing` px,
 #            except a `gap` px opening at a random height (fly through it, like a pipe)
 #   pipes    `count` pipe pairs, `interval` s apart, launched from the boss with a `gap` px
-#            opening at a random height. They scroll like normal pipes and can be shot apart.
-#   crusher  a pipe pair closes in from the top and bottom on the bird's column over `warn` s,
-#            leaving a `gap` px opening at a random height, holds for `time` s, then pulls out
+#            opening at a random height. Each fades in as a harmless ghost for `fade` s, then
+#            turns solid and scrolls like a normal pipe (and can be shot apart).
+#   crusher  a ghost pipe pair appears on the bird's column for `warn` s, showing a `gap` px
+#            opening at a random height, then turns solid for `time` s and fades away
 # Normal pipes stop spawning during boss fights.
 const BOSSES = {
 	"mothership":
@@ -322,22 +326,22 @@ const BOSSES = {
 		scale = 3.0,
 		sweep_speed = 0.7,
 		sweep_range = 220.0,
-		pause = [0.7, 1.3],
+		pause = [1.1, 1.7],
 		rage_at = 0.5,
-		rage_speedup = 1.6,
+		rage_speedup = 1.4,
 		max_minions = 4,
 		attacks =
 		[
-			{kind = "spread", shots = [-40.0, -20.0, 0.0, 20.0, 40.0], aim = false, speed = 360.0},
-			{kind = "burst", count = 5, interval = 0.15, speed = 520.0},
+			{kind = "spread", shots = [-40.0, -20.0, 0.0, 20.0, 40.0], aim = false, speed = 290.0},
+			{kind = "burst", count = 5, interval = 0.2, speed = 400.0},
 			{kind = "summon", type = "diver", count = 2},
 			{
 				kind = "spiral",
 				count = 14,
-				interval = 0.07,
+				interval = 0.09,
 				from = -65.0,
 				step = 10.0,
-				speed = 340.0
+				speed = 270.0
 			},
 		],
 	},
@@ -354,32 +358,32 @@ const BOSSES = {
 		scale = 3.4,
 		sweep_speed = 0.9,
 		sweep_range = 200.0,
-		pause = [0.6, 1.1],
+		pause = [1.0, 1.5],
 		rage_at = 0.5,
-		rage_speedup = 1.5,
+		rage_speedup = 1.35,
 		max_minions = 3,
 		attacks =
 		[
 			{
 				kind = "beam",
-				warn = 0.9,
+				warn = 1.3,
+				time = 0.7,
+				width = 40.0,
+				track = 220.0,
+				color = Color(1, 0.3, 0.9)
+			},
+			{kind = "spread", shots = [-24.0, -12.0, 0.0, 12.0, 24.0], aim = true, speed = 330.0},
+			{kind = "charge", windup = 1.3, lock = 0.55, track = 260.0, speed = 620.0, reach = 150.0},
+			{kind = "summon", type = "gunner", count = 2},
+			{
+				kind = "beam",
+				warn = 1.1,
 				time = 0.7,
 				width = 40.0,
 				track = 260.0,
 				color = Color(1, 0.3, 0.9)
 			},
-			{kind = "spread", shots = [-24.0, -12.0, 0.0, 12.0, 24.0], aim = true, speed = 420.0},
-			{kind = "charge", windup = 0.7, track = 300.0, speed = 950.0, reach = 150.0},
-			{kind = "summon", type = "gunner", count = 2},
-			{
-				kind = "beam",
-				warn = 0.7,
-				time = 0.7,
-				width = 40.0,
-				track = 320.0,
-				color = Color(1, 0.3, 0.9)
-			},
-			{kind = "spiral", count = 18, interval = 0.05, from = 80.0, step = -9.0, speed = 360.0},
+			{kind = "spiral", count = 18, interval = 0.07, from = 80.0, step = -9.0, speed = 280.0},
 		],
 	},
 	"pipe_king":
@@ -395,21 +399,21 @@ const BOSSES = {
 		scale = 3.8,
 		sweep_speed = 0.6,
 		sweep_range = 240.0,
-		pause = [0.8, 1.3],
+		pause = [1.2, 1.8],
 		rage_at = 0.5,
-		rage_speedup = 1.4,
+		rage_speedup = 1.3,
 		max_minions = 4,
 		attacks =
 		[
-			{kind = "pipes", count = 3, interval = 0.9, gap = 220.0},
-			{kind = "spread", shots = [-30.0, -15.0, 0.0, 15.0, 30.0], aim = true, speed = 400.0},
-			{kind = "crusher", warn = 1.0, time = 0.6, gap = 200.0},
-			{kind = "wall", count = 2, interval = 0.7, gap = 190.0, spacing = 42.0, speed = 320.0},
+			{kind = "pipes", count = 3, interval = 1.1, gap = 230.0, fade = 0.7},
+			{kind = "spread", shots = [-30.0, -15.0, 0.0, 15.0, 30.0], aim = true, speed = 310.0},
+			{kind = "crusher", warn = 1.4, time = 0.7, gap = 220.0},
+			{kind = "wall", count = 2, interval = 1.0, gap = 210.0, spacing = 42.0, speed = 250.0},
 			{kind = "summon", type = "diver", count = 3},
-			{kind = "pipes", count = 4, interval = 0.6, gap = 200.0},
-			{kind = "burst", count = 6, interval = 0.12, speed = 540.0},
-			{kind = "crusher", warn = 0.8, time = 0.6, gap = 190.0},
-			{kind = "charge", windup = 0.6, track = 280.0, speed = 900.0, reach = 180.0},
+			{kind = "pipes", count = 4, interval = 0.85, gap = 220.0, fade = 0.6},
+			{kind = "burst", count = 6, interval = 0.18, speed = 410.0},
+			{kind = "crusher", warn = 1.2, time = 0.7, gap = 210.0},
+			{kind = "charge", windup = 1.3, lock = 0.55, track = 240.0, speed = 600.0, reach = 180.0},
 		],
 	},
 }

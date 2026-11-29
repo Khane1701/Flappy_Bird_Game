@@ -12,7 +12,7 @@ signal enemy_killed(pos, type)           # type: the ENEMY_TYPES / BOSSES entry
 signal boss_hp(boss_name, hp, max_hp)
 signal boss_progress(fraction, boss_name)   # 0..1 toward the next boss wave
 signal fire(pos, velocity)
-signal pipe(x, y, gap)   # a boss spits out a pipe pair (main hands it to pipes.gd)
+signal pipe(x, y, gap, fade)   # a boss spits out a pipe pair (main hands it to pipes.gd)
 
 const BOSS_SCRIPT = preload("res://scripts/boss.gd")
 
