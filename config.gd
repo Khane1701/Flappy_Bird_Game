@@ -495,7 +495,7 @@ const ENEMY_WANDER: Vector2 = Vector2(14, 10)  # idle drift around the formation
 #                    drop per kill); also its weight for the timed spawns
 #   last_life_mult   optional: chance x this while the bird has 1 life left
 #   text             floats up when collected
-#   letter / color   look of the placeholder diamond (drawn art: "pickup_<name>")
+#   letter / color   look of the placeholder diamond (drawn art: "<name>.png")
 const PICKUPS = {
 	"triple":
 	{
@@ -593,7 +593,7 @@ const PICKUP_SPEED: float = 180.0
 # Draw at art size (the bird is 17x12); it is shown ART_SCALE x bigger, whatever the node's scale.
 #   enemies   <ENEMY_TYPES name>.png    facing left (grunt.png, tank.png, ...)
 #   bosses    <BOSSES name>.png         facing left (mothership.png, ...)
-#   pickups   pickup_<PICKUPS name>.png (pickup_shield.png, ...)
+#   pickups   <PICKUPS name>.png        (shield.png, extra_life.png, ...)
 #   bullets   bullet_<WEAPONS name>.png, bullet_enemy.png   pointing right
 const ART_DIR: String = "res://assets/drawn_assets/"
 const ART_SCALE: float = 3.0
