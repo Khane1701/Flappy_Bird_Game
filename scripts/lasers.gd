@@ -14,7 +14,7 @@ func reset():
 func fire_player(pos: Vector2, weapon: String):
 	var w = Config.WEAPONS[weapon]
 	for angle in w.shots:
-		var laser = _make(pos, Vector2.RIGHT.rotated(deg_to_rad(angle)) * w.speed, Layers.PLAYER_BULLET, Layers.SHOOTABLE, w)
+		var laser = _make(pos, Vector2.RIGHT.rotated(deg_to_rad(angle)) * w.speed, Layers.PLAYER_BULLET, Layers.SHOOTABLE, w, "bullet_" + weapon)
 		laser.damage = w.damage
 		laser.pierce = w.get("pierce", 0)
 		laser.wave_amp = w.get("wave_amp", 0.0)
@@ -26,11 +26,11 @@ func fire_player(pos: Vector2, weapon: String):
 func fire_enemy(pos: Vector2, velocity: Vector2 = Vector2.ZERO):
 	if velocity == Vector2.ZERO:
 		velocity = Vector2.LEFT * Config.ENEMY_BULLET.speed
-	add_child.call_deferred(_make(pos, velocity, Layers.HAZARD, Layers.SOLID, Config.ENEMY_BULLET))
+	add_child.call_deferred(_make(pos, velocity, Layers.HAZARD, Layers.SOLID, Config.ENEMY_BULLET, "bullet_enemy"))
 	Audio.play("enemy_shoot")
 
-# `look` is a config entry with color, size and an optional sprite.
-func _make(pos: Vector2, velocity: Vector2, layer: int, mask: int, look: Dictionary) -> Node:
+# `look` is a config entry with color and size; `art` names its drawn sprite (Sprites.find).
+func _make(pos: Vector2, velocity: Vector2, layer: int, mask: int, look: Dictionary, art: String) -> Node:
 	var laser = laser_scene.instantiate()
 	laser.position = pos
 	laser.velocity = velocity
@@ -39,5 +39,6 @@ func _make(pos: Vector2, velocity: Vector2, layer: int, mask: int, look: Diction
 	laser.modulate = look.color
 	laser.scale = Vector2.ONE * look.get("size", 1.0)
 	laser.play_height = play_height
-	Sprites.use(laser, look.get("sprite", ""), [laser.get_node("ColorRect")])
+	if Sprites.use(laser, art, [laser.get_node("ColorRect")]):
+		laser.modulate = Color.WHITE   # drawn art keeps its own colors
 	return laser

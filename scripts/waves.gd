@@ -79,7 +79,9 @@ func wave_config(n: int) -> Dictionary:
 	if n % Config.BOSS_EVERY == 0:
 		var i = n / Config.BOSS_EVERY - 1
 		var lap = i / Config.BOSS_POOL.size()
-		var boss = _boss_for_lap(Config.BOSSES[_boss_pick(i)], lap)
+		var key = _boss_pick(i)
+		var boss = _boss_for_lap(Config.BOSSES[key], lap)
+		boss.art = key
 		return {boss = boss, repeat = lap, bullet = pow(Config.BOSS_LOOP.bullet_speed, lap)}
 	if n <= Config.WAVES.size():
 		return Config.WAVES[n - 1].merged({hp = 0, bullet = 1.0})
@@ -143,7 +145,7 @@ func _spawn_grid():
 		for r in rows.size():
 			var type : Dictionary = Config.ENEMY_TYPES[rows[r]]
 			var slot = Vector2(width - Config.RIGHT_MARGIN - c * Config.COL_GAP, play_height / 2 + (r - (rows.size() - 1) / 2.0) * Config.ROW_GAP)
-			var e = _spawn(type, slot, slot + Vector2(width / 2 + c * Config.COL_GAP, 0), type.hp + _cfg.hp)
+			var e = _spawn(rows[r], slot, slot + Vector2(width / 2 + c * Config.COL_GAP, 0), type.hp + _cfg.hp)
 			e.row = r
 	_fire_timer.start(_cfg.fire_delay)
 
@@ -153,7 +155,7 @@ func _spawn_boss():
 	var slot = Vector2(width - Config.RIGHT_MARGIN - 40, play_height / 2)
 	var e = enemy_scene.instantiate()
 	e.set_script(BOSS_SCRIPT)
-	_setup(e, b, slot, slot + Vector2(width / 2, 0), b.hp)
+	_setup(e, b, b.art, slot, slot + Vector2(width / 2, 0), b.hp)
 	e.hp_changed.connect(func(hp, max_hp): boss_hp.emit(b.name, hp, max_hp))
 	e.summon.connect(_on_summon.bind(b.get("max_minions", 4)))
 	e.pipe.connect(pipe.emit)
@@ -164,15 +166,16 @@ func _on_summon(type_name: String, count: int, from: Vector2, max_minions: int):
 	for i in min(count, max_minions - (alive - 1)):
 		var slot = Vector2(width - Config.RIGHT_MARGIN - Config.COL_GAP * randi_range(2, 3), randf_range(100, play_height - 100))
 		var type : Dictionary = Config.ENEMY_TYPES[type_name]
-		_spawn(type, slot, to_local(from), type.hp)
+		_spawn(type_name, slot, to_local(from), type.hp)
 
-func _spawn(type: Dictionary, slot: Vector2, from: Vector2, hp: int) -> Node:
+func _spawn(type_name: String, slot: Vector2, from: Vector2, hp: int) -> Node:
 	var e = enemy_scene.instantiate()
-	_setup(e, type, slot, from, hp)
+	_setup(e, Config.ENEMY_TYPES[type_name], type_name, slot, from, hp)
 	return e
 
-func _setup(e: Node, type: Dictionary, slot: Vector2, from: Vector2, hp: int):
+func _setup(e: Node, type: Dictionary, art: String, slot: Vector2, from: Vector2, hp: int):
 	e.type = type
+	e.art = art
 	e.target = target
 	e.slot = slot
 	e.position = from

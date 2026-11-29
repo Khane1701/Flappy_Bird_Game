@@ -8,6 +8,7 @@ signal killed(pos)               # global position
 signal shoot(pos, velocity)
 
 var type : Dictionary = {}
+var art : String = ""            # art file name (Sprites.find), set by waves
 var hp : int = 1
 var slot : Vector2
 var row : int = 0
@@ -23,13 +24,14 @@ var _windup : float = 0.0
 var _dive_vel : Vector2
 
 func _ready():
-	if type.get("sprite", "") != "":
-		$Sprite2D.texture = load(type.sprite)
+	scale = Vector2.ONE * type.get("scale", 1.0)
+	var path = Sprites.find(art)
+	if path != "":
+		$Sprite2D.texture = load(path)
 		$Sprite2D.flip_h = false
-		$Sprite2D.scale = Vector2.ONE * Config.ART_SCALE
+		$Sprite2D.scale = Sprites.art_scale(self)
 	else:
 		$Sprite2D.modulate = type.get("tint", Color.WHITE)
-	scale = Vector2.ONE * type.get("scale", 1.0)
 	if type.has("gun"):
 		_gun_cd = _roll(type.gun.delay)
 	if type.has("dive"):

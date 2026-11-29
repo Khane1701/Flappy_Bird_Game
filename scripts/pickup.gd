@@ -1,7 +1,7 @@
 extends Area2D
 
 # Drifts right to left; collected when the bird's hurtbox touches it (mask = player).
-# Look comes from its Config.PICKUPS entry: a sprite, or the placeholder diamond.
+# Look: drawn art "pickup_<kind>" (Sprites.find), or the placeholder diamond from Config.PICKUPS.
 
 signal collected(kind)
 
@@ -16,7 +16,7 @@ func setup(new_kind: String):
 	var cfg : Dictionary = Config.PICKUPS[kind]
 	$Polygon2D.color = cfg.color
 	$Label.text = cfg.letter
-	Sprites.use(self, cfg.get("sprite", ""), [$Polygon2D, $Label])
+	Sprites.use(self, "pickup_" + kind, [$Polygon2D, $Label])
 
 func _ready():
 	_base_y = position.y

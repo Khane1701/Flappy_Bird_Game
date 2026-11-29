@@ -169,8 +169,7 @@ const MIN_FIRE_DELAY: float = 0.08
 #   pierce    extra targets a bullet passes through
 #   size      bullet scale
 #   wave_amp / wave_freq   sideways wobble in px / cycles per second
-#   color     tint (placeholder rectangle, or the sprite: use white to keep its colors)
-#   sprite    optional texture path, drawn pointing right; empty = placeholder rectangle
+#   color     tint of the placeholder rectangle (drawn art "bullet_<name>" keeps its colors)
 const WEAPONS = {
 	"single":
 	{
@@ -217,7 +216,7 @@ const WEAPONS = {
 }
 
 # Enemy bullets (all enemy types). `speed` is the default; a type's gun can override it.
-const ENEMY_BULLET = {speed = 450.0, color = Color(1, 0.75, 0.1), size = 1.0, sprite = ""}
+const ENEMY_BULLET = {speed = 450.0, color = Color(1, 0.75, 0.1), size = 1.0}
 
 # --- Pipes ------------------------------------------------------------------
 
@@ -291,18 +290,16 @@ const COMBO_COLOR: Color = Color(1, 0.85, 0.2)  # combo label and "+N" popups
 # --- Waves (Space Invaders, sideways) ---------------------------------------
 
 # Every enemy joins the formation and can be picked by its row's formation fire.
-#   hp, tint      tint colors the placeholder bird and the death burst (not a drawn sprite)
-#   sprite        optional texture path, drawn facing left at art size (x ART_SCALE); empty = tinted bird placeholder
+#   hp, tint      tint colors the placeholder bird and the death burst (not drawn art)
 #   scale         size of sprite and hitbox
 #   gun           fires on its own too: delay = [min, max] s between volleys,
 #                 shots = angles in degrees, aim = aim at the bird, speed = bullet speed
 #   dive          leaves the formation to swoop at the bird, then loops back in from the right:
 #                 delay = [min, max] s in formation before each dive, windup = s of shaking first,
 #                 speed = px/s, turn = homing in rad/s (until it passes the bird)
-const ART_SCALE: float = 3.0  # drawn sprites are pixel art at 1/3 size (like the bird: 17x12 -> 51x36)
 const ENEMY_TYPES = {
-	"grunt": {hp = 1, tint = Color(0.4, 1, 0.4), sprite = "res://assets/drawn_assets/grunt.png"},
-	"tank": {hp = 2, tint = Color(0.45, 0.65, 1), sprite = "res://assets/drawn_assets/tank.png"},
+	"grunt": {hp = 1, tint = Color(0.4, 1, 0.4)},
+	"tank": {hp = 2, tint = Color(0.45, 0.65, 1)},
 	"brute": {hp = 3, tint = Color(0.85, 0.45, 1), scale = 1.25},
 	"diver":
 	{
@@ -383,7 +380,6 @@ const BOSSES = {
 		drops = 2,
 		tint = Color(1, 0.4, 0.35),
 		rage_tint = Color(1, 0.15, 0.6),
-		sprite = "",
 		scale = 3.0,
 		sweep_speed = 0.7,
 		sweep_range = 220.0,
@@ -415,7 +411,6 @@ const BOSSES = {
 		drops = 3,
 		tint = Color(0.55, 0.45, 1),
 		rage_tint = Color(0.95, 0.3, 1),
-		sprite = "",
 		scale = 3.4,
 		sweep_speed = 0.9,
 		sweep_range = 200.0,
@@ -456,7 +451,6 @@ const BOSSES = {
 		drops = 3,
 		tint = Color(0.45, 0.85, 0.3),
 		rage_tint = Color(0.9, 1, 0.2),
-		sprite = "",
 		scale = 3.8,
 		sweep_speed = 0.6,
 		sweep_range = 240.0,
@@ -501,8 +495,7 @@ const ENEMY_WANDER: Vector2 = Vector2(14, 10)  # idle drift around the formation
 #                    drop per kill); also its weight for the timed spawns
 #   last_life_mult   optional: chance x this while the bird has 1 life left
 #   text             floats up when collected
-#   letter / color   look of the placeholder diamond
-#   sprite           optional texture path; replaces the diamond
+#   letter / color   look of the placeholder diamond (drawn art: "pickup_<name>")
 const PICKUPS = {
 	"triple":
 	{
@@ -513,7 +506,6 @@ const PICKUPS = {
 		text = "TRIPLE SHOT",
 		letter = "3",
 		color = Color(1, 0.55, 0.2),
-		sprite = "",
 	},
 	"big":
 	{
@@ -524,7 +516,6 @@ const PICKUPS = {
 		text = "BIG GUN",
 		letter = "B",
 		color = Color(1, 0.3, 0.55),
-		sprite = "",
 	},
 	"flowy":
 	{
@@ -535,7 +526,6 @@ const PICKUPS = {
 		text = "WAVE BEAM",
 		letter = "~",
 		color = Color(0.3, 0.95, 1),
-		sprite = "",
 	},
 	"rapid_fire":
 	{
@@ -545,7 +535,6 @@ const PICKUPS = {
 		text = "FIRE RATE UP",
 		letter = "R",
 		color = Color(1, 0.85, 0.2),
-		sprite = "",
 	},
 	"extra_life":
 	{
@@ -555,7 +544,6 @@ const PICKUPS = {
 		text = "+1 LIFE",
 		letter = "+",
 		color = Color(1, 0.45, 0.6),
-		sprite = "",
 	},
 	"shield":
 	{
@@ -569,7 +557,6 @@ const PICKUPS = {
 		text = "SHIELD",
 		letter = "S",
 		color = Color(0.45, 0.8, 1),
-		sprite = "",
 	},
 	"reflector":
 	# Breakout paddle in front of the bird. Enemy bullets bounce back, angled by where they hit,
@@ -587,7 +574,6 @@ const PICKUPS = {
 		text = "PADDLE",
 		letter = "P",
 		color = Color(0.9, 0.9, 1),
-		sprite = "",
 	},
 	"invincible":
 	{
@@ -597,11 +583,20 @@ const PICKUPS = {
 		text = "INVINCIBLE",
 		letter = "*",
 		color = Color(1, 0.9, 0.4),
-		sprite = "",
 	},
 }
 const PICKUP_SPAWN_DELAY: float = 7.0
 const PICKUP_SPEED: float = 180.0
+
+# --- Sprites ----------------------------------------------------------------
+# Drawn art is found by file name in ART_DIR; a missing file keeps the placeholder.
+# Draw at art size (the bird is 17x12); it is shown ART_SCALE x bigger, whatever the node's scale.
+#   enemies   <ENEMY_TYPES name>.png    facing left (grunt.png, tank.png, ...)
+#   bosses    <BOSSES name>.png         facing left (mothership.png, ...)
+#   pickups   pickup_<PICKUPS name>.png (pickup_shield.png, ...)
+#   bullets   bullet_<WEAPONS name>.png, bullet_enemy.png   pointing right
+const ART_DIR: String = "res://assets/drawn_assets/"
+const ART_SCALE: float = 3.0
 
 # --- Audio ------------------------------------------------------------------
 # Put files anywhere under res:// (e.g. assets/sfx/flap.wav) and set the path.
