@@ -23,10 +23,12 @@ var _windup : float = 0.0
 var _dive_vel : Vector2
 
 func _ready():
-	$Sprite2D.modulate = type.get("tint", Color.WHITE)
 	if type.get("sprite", "") != "":
 		$Sprite2D.texture = load(type.sprite)
 		$Sprite2D.flip_h = false
+		$Sprite2D.scale = Vector2.ONE * Config.ART_SCALE
+	else:
+		$Sprite2D.modulate = type.get("tint", Color.WHITE)
 	scale = Vector2.ONE * type.get("scale", 1.0)
 	if type.has("gun"):
 		_gun_cd = _roll(type.gun.delay)

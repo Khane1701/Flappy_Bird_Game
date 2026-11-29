@@ -291,17 +291,18 @@ const COMBO_COLOR: Color = Color(1, 0.85, 0.2)  # combo label and "+N" popups
 # --- Waves (Space Invaders, sideways) ---------------------------------------
 
 # Every enemy joins the formation and can be picked by its row's formation fire.
-#   hp, tint      tint colors the sprite (use white to keep its colors)
-#   sprite        optional texture path, drawn facing left; empty = tinted bird placeholder
+#   hp, tint      tint colors the placeholder bird and the death burst (not a drawn sprite)
+#   sprite        optional texture path, drawn facing left at art size (x ART_SCALE); empty = tinted bird placeholder
 #   scale         size of sprite and hitbox
 #   gun           fires on its own too: delay = [min, max] s between volleys,
 #                 shots = angles in degrees, aim = aim at the bird, speed = bullet speed
 #   dive          leaves the formation to swoop at the bird, then loops back in from the right:
 #                 delay = [min, max] s in formation before each dive, windup = s of shaking first,
 #                 speed = px/s, turn = homing in rad/s (until it passes the bird)
+const ART_SCALE: float = 3.0  # drawn sprites are pixel art at 1/3 size (like the bird: 17x12 -> 51x36)
 const ENEMY_TYPES = {
-	"grunt": {hp = 1, tint = Color(0.4, 1, 0.4)},
-	"tank": {hp = 2, tint = Color(0.45, 0.65, 1)},
+	"grunt": {hp = 1, tint = Color(0.4, 1, 0.4), sprite = "res://assets/drawn_assets/grunt.png"},
+	"tank": {hp = 2, tint = Color(0.45, 0.65, 1), sprite = "res://assets/drawn_assets/tank.png"},
 	"brute": {hp = 3, tint = Color(0.85, 0.45, 1), scale = 1.25},
 	"diver":
 	{
