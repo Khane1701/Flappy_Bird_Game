@@ -16,26 +16,16 @@ MEMBERS=(
 )
 LINK="${1:-<HOSTED LINK HERE>}"   # e.g. the itch.io page, passed as the first argument
 
-DESCRIPTION="It starts as a faithful, plain Flappy Bird: tap, flap, dodge pipes. \
-But after your first death, the bird has had enough. It complains, breaks out of its \
-own classic, and the game turns into a sideways Space Invaders shooter: you still have \
-to flap to stay airborne while blasting waves of enemies, grabbing power-ups and \
-fighting bosses. The classic doesn't just get a twist, the bird breaks it from the inside."
+DESCRIPTION="It's literally just Flappy Bird, the classic played straight. No funny business here. Promise."
 
-HOW_TO_PLAY="Survive the pipes in classic mode. Once the game changes, keep flapping to \
-stay in the air: your gun fires automatically. Dodge bullets, enemies and pipes, collect \
-power-ups, chain kills for a combo multiplier, and fill the Danger Meter to face a boss. \
-Sign in on the title or game-over screen to post your score to the online leaderboard."
-
-CONTROLS_DESKTOP="Flap: Space, W, Up arrow or left click. Shooting is automatic."
-CONTROLS_MOBILE="Flap: tap anywhere on the screen. Shooting is automatic."
+CONTROLS_DESKTOP="Space, W, Up arrow or left click to flap"
+CONTROLS_MOBILE="Tap to flap"
 
 CREDITS=(
 	"Lê Quang Khải: programming"
 	"Jonas Anansi (Đoàn Ngọc Khánh Quan): programming and art"
 	"Dana Difilipantonio: audio and sound effects"
 	"Classic Flappy Bird sprites: Dong Nguyen (.GEARS)"
-	"Made with Godot Engine 4.7"
 )
 
 # ---- Build ----------------------------------------------------------------
@@ -64,32 +54,22 @@ LEAKED=$(strings -n 4 "$WEB/index.pck" | grep -oiE '[^ ]*(\.git|\.claude|CLAUDE\
 bullets() { for x in "$@"; do echo "- $x"; done; }
 
 cat >"$OUT/email.txt" <<EOF
-Subject: Break the Classic submission - $TEAM - $TITLE
+Subject: Break the Classic submission: $TITLE ($TEAM)
 
 Hi,
 
-Here is our submission for Break the Classic.
+Here is our Break the Classic submission.
 
-Team: $TEAM
-Members:
-$(bullets "${MEMBERS[@]}")
-
-Game: $TITLE
-$DESCRIPTION
-
-How to play:
-$HOW_TO_PLAY
-- Desktop: $CONTROLS_DESKTOP
-- Mobile: $CONTROLS_MOBILE
-
-Play it here (desktop and mobile): $LINK
-
-The game ZIP ($ZIP_NAME) is attached, with index.html at the top level.
+Team: $TEAM ($(IFS=,; echo "${MEMBERS[*]}" | sed 's/,/, /g'))
+Game: $TITLE. $DESCRIPTION
+Controls: $CONTROLS_DESKTOP (desktop), $CONTROLS_MOBILE (mobile)
+Play: $LINK
+ZIP: attached ($ZIP_NAME)
 
 Credits:
 $(bullets "${CREDITS[@]}")
 
-Thank you!
+Thanks,
 $TEAM
 EOF
 
