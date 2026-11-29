@@ -15,7 +15,6 @@ config/description="Literally just Flappy Bird. No funny business here. Promise.
 run/main_scene="uid://c0xd65hl7cpbx"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
-run/max_fps=60
 
 [autoload]
 

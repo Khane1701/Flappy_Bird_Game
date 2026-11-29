@@ -12,7 +12,7 @@ var _voices : Array[AudioStreamPlayer] = []
 var _next : int = 0
 var _music : AudioStreamPlayer
 var _track : String = ""
-var _loop_after_intro : AudioStream = null
+var _in_intro : bool = false   # an [intro, loop] track is playing its intro
 var _fade : Tween
 var _cache = {}
 var _warned = {}
@@ -28,7 +28,6 @@ func _ready():
 		_voices.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Music"
-	_music.finished.connect(_on_music_finished)
 	add_child(_music)
 	_warm()
 
@@ -36,8 +35,10 @@ func _ready():
 func _warm():
 	for table in [Config.SFX, Config.MUSIC]:
 		for entry in table.values():
-			for path in (entry if entry is Array else [entry]):
-				_load_path(path)
+			if entry is Array:
+				_intro_then_loop(entry[0], entry[1])
+			else:
+				_load_path(entry)
 
 func play(sound: String):
 	var stream = _load(Config.SFX, sound)
@@ -50,22 +51,21 @@ func play(sound: String):
 	p.play()
 
 # Crossfades to a track; "" fades out. Re-requesting the current track does nothing.
-# A track of [intro, loop] plays the intro once, then the loop.
+# A track of [intro, loop] plays the intro once, then the loop (one AudioStreamInteractive,
+# so the loop is ready before the intro ends: no gap and no stall at the drop).
 func music(track: String):
 	if track == _track:
 		return
 	_track = track
 	var entry = Config.MUSIC.get(track, "") if track != "" else ""
-	var intro : AudioStream = null
 	var stream : AudioStream = null
 	if entry is Array:
-		intro = _load_path(entry[0])
-		stream = _load_path(entry[1])
-	else:
-		stream = _load(Config.MUSIC, track) if track != "" else null
-	if stream and "loop" in stream:
-		stream.loop = true
-	_loop_after_intro = stream if intro else null
+		stream = _intro_then_loop(entry[0], entry[1])
+	elif track != "":
+		stream = _load(Config.MUSIC, track)
+		if stream and "loop" in stream:
+			stream.loop = true
+	_in_intro = stream is AudioStreamInteractive
 	if _fade:
 		_fade.kill()   # a newer request wins over a fade still in progress
 	_fade = create_tween()
@@ -74,20 +74,38 @@ func music(track: String):
 	_fade.tween_callback(func():
 		_music.stop()
 		_music.volume_db = 0.0
-		_music.stream = intro if intro else stream
+		_music.stream = stream
 		if _music.stream:
 			_music.play())
 
-func _on_music_finished():
-	if _loop_after_intro:
-		_music.stream = _loop_after_intro
-		_loop_after_intro = null
-		_music.play()
+# Emits `drop` once the intro has handed over to the loop.
+func _process(_delta):
+	if _in_intro and _music.playing and _music.stream is AudioStreamInteractive \
+			and _music.get_stream_playback().get_current_clip_index() == 1:
+		_in_intro = false
 		drop.emit()
+
+func _intro_then_loop(intro_path: String, loop_path: String) -> AudioStream:
+	var key = intro_path + "|" + loop_path
+	if _cache.has(key):
+		return _cache[key]
+	var intro = _load_path(intro_path)
+	var loop = _load_path(loop_path)
+	if loop and "loop" in loop:
+		loop.loop = true
+	var s = AudioStreamInteractive.new()
+	s.clip_count = 2
+	s.set_clip_stream(0, intro)
+	s.set_clip_stream(1, loop)
+	s.set_clip_auto_advance(0, AudioStreamInteractive.AUTO_ADVANCE_ENABLED)
+	s.set_clip_auto_advance_next_clip(0, 1)
+	s.initial_clip = 0
+	_cache[key] = s
+	return s
 
 # True while an [intro, loop] track is (about to be) in its intro.
 func in_intro() -> bool:
-	return _loop_after_intro != null
+	return _in_intro
 
 func _load(table: Dictionary, name: String) -> AudioStream:
 	if not table.has(name):
