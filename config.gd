@@ -376,11 +376,11 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 #            opening at a random height, then turns solid for `time` s and fades away
 # Normal pipes stop spawning during boss fights.
 # The overlord's six laser pods on its art (art pixels from the sprite's center):
-# the side cannons and the four corner pods (on the 45-degree arms). Its beams fire
+# the side cannons and the centres of the four corner pods. Its beams fire
 # from the core outward through each.
 const OVERLORD_PODS = [
 	Vector2(-24, 0), Vector2(24, 0),
-	Vector2(-15, -15), Vector2(15, -15), Vector2(-15, 15), Vector2(15, 15),
+	Vector2(-11.8, -14.3), Vector2(11.8, -14.3), Vector2(-11.8, 14.3), Vector2(11.8, 14.3),
 ]
 const BOSSES = {
 	"mothership":
