@@ -31,6 +31,16 @@ func spawn():
 	pipe.scored.connect(scored.emit)
 	add_child(pipe)
 
+# The leftmost pipe the bird hasn't scored yet, or null.
+func next_pipe() -> Node2D:
+	var best : Node2D = null
+	for p in get_children():
+		if p is Timer or p.is_queued_for_deletion() or p.passed:
+			continue
+		if best == null or p.position.x < best.position.x:
+			best = p
+	return best
+
 func _physics_process(_delta):
 	if _timer.is_stopped():
 		return

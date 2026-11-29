@@ -8,6 +8,7 @@ signal hurt
 var flying : bool = false
 var falling : bool = false
 var hovering : bool = false   # title / ready screen: bob in place, wings flapping
+var gravity_scale : float = 1.0
 var _hover_t : float = 0.0
 
 func _ready():
@@ -16,6 +17,7 @@ func _ready():
 func reset():
 	falling = false
 	flying = false
+	gravity_scale = 1.0
 	hovering = false
 	_hover_t = 0.0
 	velocity = Vector2.ZERO
@@ -28,7 +30,7 @@ func reset():
 
 func _physics_process(delta):
 	if flying or falling:
-		velocity.y = min(velocity.y + Config.GRAVITY * delta, Config.MAX_FALL_SPEED)
+		velocity.y = min(velocity.y + Config.GRAVITY * gravity_scale * delta, Config.MAX_FALL_SPEED)
 		if flying:
 			rotation = deg_to_rad(velocity.y * 0.05)
 			$AnimatedSprite2D.play()

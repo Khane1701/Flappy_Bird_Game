@@ -25,6 +25,8 @@ var state : State = State.READY
 var score : int = 0
 var scroll : int = 0
 var retries : int = 0
+var pipes_passed : int = 0
+var rigged : bool = false   # classic: flap input is ignored (see Config.RIGGED_PIPE)
 var heard_drop : bool = false   # shooter: wave 1 waits for the music drop until it has played once
 
 @onready var screen_size : Vector2 = get_viewport().get_visible_rect().size
@@ -100,6 +102,8 @@ func _update_music():
 
 func new_game():
 	scroll = 0
+	pipes_passed = 0
+	rigged = false
 	$ground.position.x = 0
 	$ground.reset_physics_interpolation()
 	add_score(-score)
@@ -173,11 +177,12 @@ func _unhandled_input(event):
 		State.READY:
 			start_game()
 		State.PLAYING:
-			if bird.flying:
+			if bird.flying and not rigged:
 				bird.flap()
 				check_top()
 
 func _physics_process(_delta):
+	_check_rig()
 	if state in [State.PLAYING, State.TITLE]:
 		scroll += Config.SCROLL_SPEED
 		if scroll >= int(screen_size.x):
@@ -232,8 +237,18 @@ func _on_ground_hit():
 
 # Pipes only score in classic; from the shooter onward, score is enemies killed.
 func _on_pipe_scored():
+	pipes_passed += 1
 	if mode == Mode.CLASSIC:
 		add_score(Config.POINTS_PIPE)
+
+# Classic must end for the joke: partway through pipe RIGGED_PIPE, flapping stops working.
+func _check_rig():
+	if rigged or mode != Mode.CLASSIC or state != State.PLAYING or pipes_passed != Config.RIGGED_PIPE - 1:
+		return
+	var p = $pipes.next_pipe()
+	if p and bird.position.x >= p.position.x + Config.PIPE_WIDTH * (Config.RIGGED_AT - 0.5):
+		rigged = true
+		bird.gravity_scale = Config.RIGGED_GRAVITY
 
 # Points x combo multiplier. Bosses (type has `attacks`) also drop `drops` pickups and shake.
 func _on_enemy_killed(pos: Vector2, type: Dictionary):

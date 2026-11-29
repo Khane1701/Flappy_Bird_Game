@@ -8,8 +8,9 @@ class_name Config
 # Said by the bird after the first (classic) death, one bubble per line.
 const INTRO_DIALOGUE = [
 	"...",
-	"This is boring.",
-	"How about we spice this up a bit?",
+	"I've been flapping my whole life.",
+	"Only to slam into a stupid pipe.",
+	"I've had enough.",
 ]
 const DIALOGUE_CHARS_PER_SEC: float = 40.0
 
@@ -67,7 +68,7 @@ const QUIPS = {
 	},
 	"wave":
 	{at = {2: "There's MORE of them?", 4: "Who keeps sending these?", 6: "I want a raise."}},
-	"start": {chance = 0.35, lines = ["Lasers: on.", "Round two.", "Let's go!", "Spicy mode."]},
+	"start": {chance = 0.35, lines = ["Round two.", "Let's go!", "Spicy mode."]},
 	"retry":
 	{
 		at =
@@ -83,7 +84,11 @@ const QUIPS = {
 		lines = ["Again.", "One more.", "Focus this time."]
 	},
 	"hurt":
-	{at = {1: "Last feather!"}, chance = 0.35, lines = ["Ouch!", "Hey!", "Watch it!", "My wing!"]},
+	{
+		at = {1: ["Last feather!", "Emergency alert!", "Not panicking at all."]},
+		chance = 0.35,
+		lines = ["Ouch!", "Hey!", "Watch it!", "My wing!", "F*CK!"]
+	},
 	"death":
 	{
 		at = {0: "Not even ONE?"},
@@ -202,6 +207,13 @@ const PIPE_BREAK_PARTICLES: int = 70
 # --- Score ------------------------------------------------------------------
 
 const POINTS_PIPE: int = 1  # classic mode only
+
+# The setup for the joke: classic always ends. If the player lasts that long, flap input
+# quietly stops working partway through pipe RIGGED_PIPE (RIGGED_AT: 0 = entering, 1 = leaving).
+const RIGGED_PIPE: int = 6
+const RIGGED_AT: float = 0.5
+const RIGGED_GRAVITY: float = 1.5  # gravity multiplier once rigged: a slightly quicker drop (1 = none)
+const PIPE_WIDTH: float = 78.0  # pipe cap width in px (pipe.png)
 const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills; ENEMY_TYPES / BOSSES can set `points`
 
 # Best score per mode. On web, user:// is the browser's IndexedDB, so it survives reloads.
