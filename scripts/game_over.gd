@@ -3,11 +3,16 @@ extends CanvasLayer
 signal restart
 
 const INPUT_DELAY_MS : int = 600
+const BOARD_RECT = Rect2(152, 540, 560, 350)   # leaderboard panel, below the retry hint
 var _accept_at : int = 0
+var board = preload("res://scripts/leaderboard_panel.gd").new()   # hidden when the leaderboard is off
 
 func _ready():
 	$title.text = Config.GAME_OVER_TITLE
 	refresh_controls()
+	board.position = BOARD_RECT.position
+	board.size = BOARD_RECT.size
+	add_child(board)
 	visibility_changed.connect(func(): _accept_at = Time.get_ticks_msec() + INPUT_DELAY_MS)
 
 func refresh_controls():

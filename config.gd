@@ -224,6 +224,35 @@ const SAVE_PATH = "user://save.cfg"
 # Dev key: wipes the save and restarts at the title in classic. Off in web builds.
 const DEV_CLEAR_SAVE_KEY: Key = KEY_F3
 
+# --- Leaderboard --------------------------------------------------------------
+
+# Online scores, served by server/ (a Cloudflare Worker, see server/README.md). Shown on the
+# shooter game over and on the title once the shooter is unlocked. Players sign in with a
+# name + password, so their scores follow them across browsers.
+# Off when the URL is empty or res://secrets.gd (the signing key, gitignored) is missing.
+const LEADERBOARD_URL = ""   # e.g. "https://flappy-leaderboard.<you>.workers.dev", no trailing /
+const LEADERBOARD_MODE = "shooter"   # only the shooter is ranked (classic is rigged to end)
+const LEADERBOARD_SIZE: int = 50     # rows fetched; the list scrolls
+const LEADERBOARD_TIMEOUT: float = 8.0   # seconds per request
+const BOARD_TITLE = "LEADERBOARD"
+const BOARD_NAME_HINT = "name"
+const BOARD_PASSWORD_HINT = "password"
+const BOARD_SIGN_IN = "SIGN IN"
+const BOARD_SIGN_OUT = "sign out"
+const BOARD_SIGNED_IN = "Playing as %s"
+const BOARD_SIGN_IN_TO_POST = "Sign in to post your %d"   # a finished run waits for sign-in
+const BOARD_SIGN_IN_PROMPT = "New name = new account"
+const BOARD_CREATED = "Welcome, %s!"
+const BOARD_LOADING = "Loading..."
+const BOARD_SENDING = "Posting score..."
+const BOARD_RANK = "You're #%d  (best %d)"
+const BOARD_NEW_BEST = "New best! You're #%d"
+const BOARD_EMPTY = "No scores yet. Be the first!"
+const BOARD_OFFLINE = "Leaderboard offline"
+const BOARD_ROW = "%d.  %s"   # rank, name (score is right-aligned)
+const BOARD_ME_COLOR: Color = Color(1, 0.85, 0.2)
+const BOARD_ERROR_COLOR: Color = Color(1, 0.5, 0.45)
+
 # Combo (shooter): a kill streak with no timeout. Every COMBO_STEP kills in a streak
 # the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.
 # Only getting hurt resets it.

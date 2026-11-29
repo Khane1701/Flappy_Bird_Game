@@ -5,6 +5,7 @@ extends Node
 #   bird (+ lives, gun)             player
 #   hud, game_over, dialogue, title UI
 #   quips                           bird one-liners during play (built in code, see quips.gd)
+#   leaderboard                     online scores (built in code; panels on title + game_over)
 # All signals are connected here in code, so editor re-saves of main.tscn can't drop them.
 # Tuning, text and audio paths live in res://config.gd.
 # Best scores are saved per mode (save.gd).
@@ -33,6 +34,8 @@ var heard_drop : bool = false   # shooter: wave 1 waits for the music drop until
 @onready var systems : Array[Node] = [$pipes, $pickups, $waves, $lasers]
 var quips = preload("res://scripts/quips.gd").new()
 var combo = preload("res://scripts/combo.gd").new()
+var leaderboard = preload("res://scripts/leaderboard.gd").new()
+var run_started_ms : int = 0
 
 func _ready():
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
@@ -44,6 +47,7 @@ func _ready():
 	quips.follow = bird
 	add_child(quips)
 	add_child(combo)
+	add_child(leaderboard)
 	systems.append(combo)
 
 	$pipes.scored.connect(_on_pipe_scored)
@@ -63,6 +67,14 @@ func _ready():
 	$ground.hit.connect(_on_ground_hit)
 	$game_over.restart.connect(_on_retry)
 	Audio.drop.connect(_on_music_drop)
+	for board in [$title.board, $game_over.board]:
+		board.login_requested.connect(leaderboard.login)
+		board.logout_requested.connect(leaderboard.logout)
+		leaderboard.account_changed.connect(board.set_account)
+		leaderboard.board_changed.connect(board.set_entries)
+		leaderboard.status.connect(board.set_status)
+		board.set_account(leaderboard.player_name())
+	$game_over.board.visible = leaderboard.enabled
 	if Save.shooter_unlocked():
 		mode = Mode.SHOOTER
 	new_game()
@@ -76,7 +88,10 @@ func set_state(new_state: State):
 	bird.hovering = state in [State.TITLE, State.READY]
 	$hud.visible = state != State.TITLE
 	if state == State.TITLE:
-		$title.open(max(Save.best("classic"), Save.best("shooter")))
+		var show_board = leaderboard.enabled and Save.shooter_unlocked()
+		$title.open(max(Save.best("classic"), Save.best("shooter")), show_board)
+		if show_board:
+			leaderboard.refresh()
 	elif $title.visible:
 		$title.close()
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
@@ -123,6 +138,8 @@ func start_game():
 	bird.flap()
 	$pipes.start()
 	if mode == Mode.SHOOTER:
+		run_started_ms = Time.get_ticks_msec()
+		leaderboard.begin_run()
 		$pickups.start()
 		if heard_drop or not Audio.in_intro():
 			heard_drop = true
@@ -139,6 +156,7 @@ func end_run():
 	if mode == Mode.SHOOTER:
 		$game_over.show_result(score, max(score, best_before), new_best)
 		set_state(State.DEAD)
+		leaderboard.submit(score, $waves.wave, Time.get_ticks_msec() - run_started_ms)
 		Audio.play("game_over")
 		if not (new_best and quips.event("best")):
 			quips.event("death", score)

@@ -2,3 +2,10 @@
 .godot/
 /android/
 /build/
+
+# Leaderboard secrets and server deps
+/secrets.gd
+/secrets.gd.uid
+/server/.dev.vars
+/server/node_modules/
+/server/.wrangler/

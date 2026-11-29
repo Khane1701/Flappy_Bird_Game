@@ -5,17 +5,29 @@ extends CanvasLayer
 
 var _t : float = 0.0
 var _name_y : float
+var _below_y : Array
+const BOARD_RECT = Rect2(172, 325, 520, 320)   # leaderboard panel, under the subtitle
+const BOARD_PUSH : float = 110.0   # hint and best move down this much while the panel shows
+var board = preload("res://scripts/leaderboard_panel.gd").new()
 
 func _ready():
 	$box/name.text = Config.GAME_TITLE
 	$box/subtitle.text = Config.TITLE_SUBTITLE
 	refresh_controls()
 	_name_y = $box/name.position.y
+	_below_y = [$box/hint.position.y, $box/best.position.y]
+	board.position = BOARD_RECT.position
+	board.size = BOARD_RECT.size
+	$box.add_child(board)
 
 func refresh_controls():
 	$box/hint.text = Controls.text(Config.TITLE_HINT)
 
-func open(best: int):
+# show_board: the leaderboard panel, once the shooter is unlocked (after the joke).
+func open(best: int, show_board: bool = false):
+	board.visible = show_board
+	$box/hint.position.y = _below_y[0] + (BOARD_PUSH if show_board else 0.0)
+	$box/best.position.y = _below_y[1] + (BOARD_PUSH if show_board else 0.0)
 	$box/best.text = Config.BEST_TEXT % best
 	$box/best.visible = best > 0
 	$box.modulate.a = 1.0
