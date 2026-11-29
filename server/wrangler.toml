@@ -1,12 +1,13 @@
 name = "flappy-leaderboard"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
+preview_urls = false
 
 # Filled in by `npx wrangler d1 create flappy-leaderboard` (see README.md).
 [[d1_databases]]
 binding = "DB"
 database_name = "flappy-leaderboard"
-database_id = "REPLACE_WITH_ID_FROM_d1_create"
+database_id = "dbffc4b4-8c8e-4880-a135-9ce1be0fc261"
 
 # Anti-cheat tuning. The signing key is a secret, not a var: `npx wrangler secret put LEADERBOARD_KEY`.
 [vars]

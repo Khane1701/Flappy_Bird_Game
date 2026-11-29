@@ -1,5 +1,7 @@
 # Leaderboard server
 
+Live: https://flappy-leaderboard.tonasthesecond.workers.dev (Cloudflare account of tonasthesecond).
+
 Cloudflare Worker + D1 (SQLite). Free tier is plenty. Code: `src/index.js`, tables: `schema.sql`.
 Name + password accounts, best score per account, signed scores with server-timed runs.
 
@@ -28,6 +30,7 @@ npx wrangler d1 create flappy-leaderboard   # copy the printed database_id into 
 npm run db:remote                           # create tables in the real DB
 sed 's/LEADERBOARD_KEY=//' .dev.vars | npx wrangler secret put LEADERBOARD_KEY
 npm run deploy                              # prints https://flappy-leaderboard.<you>.workers.dev
+# (a new account first needs a workers.dev subdomain: dashboard > Workers, or wrangler asks interactively)
 ```
 
 Then set `LEADERBOARD_URL` in `config.gd` to that URL (no trailing slash) and re-export the web build.

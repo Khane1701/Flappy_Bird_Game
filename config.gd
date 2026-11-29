@@ -230,7 +230,7 @@ const DEV_CLEAR_SAVE_KEY: Key = KEY_F3
 # shooter game over and on the title once the shooter is unlocked. Players sign in with a
 # name + password, so their scores follow them across browsers.
 # Off when the URL is empty or res://secrets.gd (the signing key, gitignored) is missing.
-const LEADERBOARD_URL = ""   # e.g. "https://flappy-leaderboard.<you>.workers.dev", no trailing /
+const LEADERBOARD_URL = "https://flappy-leaderboard.tonasthesecond.workers.dev"   # e.g. "https://flappy-leaderboard.<you>.workers.dev", no trailing /
 const LEADERBOARD_MODE = "shooter"   # only the shooter is ranked (classic is rigged to end)
 const LEADERBOARD_SIZE: int = 50     # rows fetched; the list scrolls
 const LEADERBOARD_TIMEOUT: float = 8.0   # seconds per request
