@@ -206,6 +206,8 @@ const POINTS_ENEMY: int = 1  # shooter mode scores only enemy kills; ENEMY_TYPES
 
 # Best score per mode. On web, user:// is the browser's IndexedDB, so it survives reloads.
 const SAVE_PATH = "user://save.cfg"
+# Dev key: wipes the save and restarts at the title in classic. Off in web builds.
+const DEV_CLEAR_SAVE_KEY: Key = KEY_F3
 
 # Combo (shooter): a kill streak with no timeout. Every COMBO_STEP kills in a streak
 # the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.

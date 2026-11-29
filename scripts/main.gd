@@ -154,6 +154,15 @@ func _input(event):
 	if Controls.update(event):
 		for ui in [$hud, $title, $game_over]:
 			ui.refresh_controls()
+	if _is_dev_clear(event):
+		Save.clear()
+		print("Dev: save cleared")
+		get_tree().reload_current_scene.call_deferred()
+
+# Dev key that wipes the save; never in web builds.
+func _is_dev_clear(event: InputEvent) -> bool:
+	return not OS.has_feature("web") and event is InputEventKey and event.pressed \
+		and not event.echo and event.keycode == Config.DEV_CLEAR_SAVE_KEY
 
 func _unhandled_input(event):
 	if not event.is_action_pressed("flap"):

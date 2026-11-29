@@ -24,6 +24,12 @@ static func unlock_shooter():
 		_data().set_value("progress", "shooter", true)
 		_data().save(Config.SAVE_PATH)
 
+# Deletes the save file (dev only, see main.gd).
+static func clear():
+	_file = ConfigFile.new()
+	if FileAccess.file_exists(Config.SAVE_PATH):
+		DirAccess.remove_absolute(Config.SAVE_PATH)
+
 # Records `score` if it beats the best for `mode`. Returns true on a new best.
 static func submit(mode: String, score: int) -> bool:
 	if score <= best(mode):
