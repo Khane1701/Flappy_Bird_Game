@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Break the Classic jam submission: web export, ZIP, and the email text.
-#   ./make_submission.sh [hosted-link]
+#   ./make_submission.sh
 # Output goes to build/submission/ (gitignored). Edit the details below as needed.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,9 +14,6 @@ MEMBERS=(
 	"Jonas Anansi (Đoàn Ngọc Khánh Quan)"
 	"Dana Difilipantonio"
 )
-LINK="${1:-<HOSTED LINK HERE>}"   # e.g. the itch.io page, passed as the first argument
-
-DESCRIPTION="It's literally just Flappy Bird, the classic played straight. No funny business here. Promise."
 
 CONTROLS_DESKTOP="Space, W, Up arrow or left click to flap"
 CONTROLS_MOBILE="Tap to flap"
@@ -61,9 +58,8 @@ Hi,
 Here is our Break the Classic submission.
 
 Team: $TEAM ($(IFS=,; echo "${MEMBERS[*]}" | sed 's/,/, /g'))
-Game: $TITLE. $DESCRIPTION
+Game: $TITLE
 Controls: $CONTROLS_DESKTOP (desktop), $CONTROLS_MOBILE (mobile)
-Play: $LINK
 ZIP: attached ($ZIP_NAME)
 
 Credits:
@@ -79,5 +75,4 @@ echo "Done:"
 echo "  $OUT/$ZIP_NAME  (${SIZE} MB)"
 echo "  $OUT/email.txt"
 (( SIZE >= 20 )) && echo "  ! ZIP is ${SIZE} MB: may be too big to attach; send a download link instead."
-[[ "$LINK" == "<"* ]] && echo "  ! No hosted link yet: rerun with ./make_submission.sh https://your-page"
 exit 0
