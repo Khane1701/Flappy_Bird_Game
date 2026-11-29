@@ -27,6 +27,7 @@ func _on_retry_button_pressed():
 	restart.emit()
 
 func _unhandled_input(event):
-	if visible and event.is_action_pressed("flap") and Time.get_ticks_msec() >= _accept_at:
+	if visible and event.is_action_pressed("flap") and Time.get_ticks_msec() >= _accept_at \
+			and not board.blocks(event):
 		get_viewport().set_input_as_handled()
 		restart.emit()

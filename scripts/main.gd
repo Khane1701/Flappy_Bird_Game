@@ -192,6 +192,8 @@ func _is_dev_clear(event: InputEvent) -> bool:
 func _unhandled_input(event):
 	if not event.is_action_pressed("flap"):
 		return
+	if state == State.TITLE and $title.board.blocks(event):
+		return
 	match state:
 		State.TITLE:
 			start_game()

@@ -253,6 +253,7 @@ const LEADERBOARD_MODE = "shooter"   # only the shooter is ranked (classic is ri
 const LEADERBOARD_SIZE: int = 50     # rows fetched; the list scrolls
 const LEADERBOARD_TIMEOUT: float = 8.0   # seconds per request
 const BOARD_TITLE = "LEADERBOARD"
+const BOARD_DEADZONE: int = 40   # px around the panel where taps don't flap/restart
 const BOARD_NAME_HINT = "name"
 const BOARD_PASSWORD_HINT = "password"
 const BOARD_SIGN_IN = "SIGN IN"

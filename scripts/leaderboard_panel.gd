@@ -69,6 +69,22 @@ func _init():
 	box.add_child(_scroll)
 	set_account("")
 
+# Whether a flap press belongs to the panel and must not start/restart the game: taps on or
+# near it (Config.BOARD_DEADZONE), keys while typing, and the first tap away from a focused
+# field, which just closes the keyboard.
+func blocks(event: InputEvent) -> bool:
+	if not is_visible_in_tree():
+		return false
+	var typing = _name_edit.has_focus() or _password_edit.has_focus()
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		if get_global_rect().grow(Config.BOARD_DEADZONE).has_point(event.position):
+			return true
+		if typing:
+			_name_edit.release_focus()
+			_password_edit.release_focus()
+		return typing
+	return typing
+
 func set_account(player_name: String):
 	_me = player_name
 	_sign_in.visible = player_name == ""
