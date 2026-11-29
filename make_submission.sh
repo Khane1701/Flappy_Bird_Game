@@ -14,7 +14,7 @@ MEMBERS=(
 	"Jonas Anansi (Đoàn Ngọc Khánh Quan)"
 	"Dana Difilipantonio"
 )
-LINK="${1:-https://tonasthesecond.itch.io/literally-just-flappy-bird}"   # itch.io page; pass "" to leave it out
+LINK="${1:-https://tonasthesecond.github.io/literally-just-flappy-bird/}"   # GitHub Pages (deploy_pages.sh); pass "" to leave it out
 
 CONTROLS_DESKTOP="Space, W, Up arrow or left click to flap"
 CONTROLS_MOBILE="Tap to flap"
