@@ -10,10 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Flappy_Bird_replica"
+config/name="Literally Just Flappy Bird"
+config/description="Literally just Flappy Bird. No funny business here. Promise."
 run/main_scene="uid://c0xd65hl7cpbx"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 
