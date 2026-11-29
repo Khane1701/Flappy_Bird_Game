@@ -84,6 +84,9 @@ func submit(score: int, wave: int, duration_ms: int):
 		return
 	var run = {run = _run_id, mode = Config.LEADERBOARD_MODE, score = score, wave = wave, duration_ms = duration_ms}
 	_run_id = ""
+	if score <= 0:   # nothing to post, just show the board
+		refresh()
+		return
 	if Save.account().token == "":
 		_waiting = run
 		status.emit(Config.BOARD_SIGN_IN_TO_POST % score, false)
