@@ -70,7 +70,7 @@ const QUIPS = {
 		}
 	},
 	"wave":
-	{at = {2: "There's MORE of them?", 4: "Who keeps sending these?", 6: "I want a raise."}},
+	{at = {2: "There's MORE of them?", 3: "Who keeps sending these?", 6: "I want a raise."}},
 	"start": {chance = 0.35, lines = ["Round two.", "Let's go!", "Spicy mode."]},
 	"retry":
 	{
@@ -285,7 +285,7 @@ const WAVE_GEN = {
 	bullet_max = 1.5,
 	hp_every = 4,
 }
-const BOSS_EVERY: int = 5
+const BOSS_EVERY: int = 4
 const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
 const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 
