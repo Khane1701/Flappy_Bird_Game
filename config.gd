@@ -100,7 +100,25 @@ const QUIPS = {
 		lines = ["That was your fault.", "My feathers...", "I blame the controls.", "Ow."]
 	},
 	"pickup":
-	{at = {"extra_life": "Spare bird!"}, chance = 0.2, lines = ["Ooh, shiny.", "Mine!", "Yoink."]},
+	{
+		at =
+		{
+			"extra_life":
+			{
+				one_of =
+				[
+					"Spare bird!",
+					"Backup feathers!",
+					"Extra me. Nice.",
+					"I'm invincible! (Not really.)",
+					"One more try in the bank.",
+					"Ha! Can't kill me now.",
+				]
+			}
+		},
+		chance = 0.2,
+		lines = ["Ooh, shiny.", "Mine!", "Yoink."]
+	},
 	"combo": {at = {3: "I'm on fire!", 5: "MAXIMUM BIRD."}},
 	"boss":
 	{
