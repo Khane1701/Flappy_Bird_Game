@@ -5,7 +5,8 @@ extends Node2D
 # Swaying, creeping and firing all speed up as the wave thins out.
 # Enemy types can also fire on their own or dive at the bird (see enemy.gd).
 # The first waves come from Config.WAVES, later ones are generated (Config.WAVE_GEN) and
-# get harder; every Config.BOSS_EVERY-th wave is a boss (boss.gd) instead of a grid.
+# get harder; every Config.BOSS_EVERY-th wave is a boss (boss.gd) instead of a grid,
+# picked from shuffled laps of Config.BOSS_POOL.
 
 signal wave_started(number, boss_name)   # boss_name is "" for normal waves
 signal enemy_killed(pos, type)           # type: the ENEMY_TYPES / BOSSES entry
@@ -21,6 +22,7 @@ var play_height : float = 768.0   # set by main: top of the ground
 var target : Node2D               # set by main: the bird
 
 var wave : int = 0
+var _boss_picks : Array = []   # this run's bosses in order, drawn a lap at a time
 var alive : int = 0
 var _total : int = 0
 var _cfg : Dictionary
@@ -41,6 +43,7 @@ func _make_timer(cb: Callable) -> Timer:
 
 func reset():
 	wave = 0
+	_boss_picks.clear()
 	alive = 0
 	_fire_timer.stop()
 	_next_timer.stop()
@@ -72,11 +75,11 @@ func start_next_wave():
 # What wave `n` looks like:
 #   {boss = BOSSES entry, repeat = times it came before}, or
 #   {rows, cols, fire_delay, hp = extra hp, bullet = enemy bullet speed multiplier}
-static func wave_config(n: int) -> Dictionary:
+func wave_config(n: int) -> Dictionary:
 	if n % Config.BOSS_EVERY == 0:
 		var i = n / Config.BOSS_EVERY - 1
-		var lap = i / Config.BOSS_ORDER.size()
-		var boss = _boss_for_lap(Config.BOSSES[Config.BOSS_ORDER[i % Config.BOSS_ORDER.size()]], lap)
+		var lap = i / Config.BOSS_POOL.size()
+		var boss = _boss_for_lap(Config.BOSSES[_boss_pick(i)], lap)
 		return {boss = boss, repeat = lap, bullet = pow(Config.BOSS_LOOP.bullet_speed, lap)}
 	if n <= Config.WAVES.size():
 		return Config.WAVES[n - 1].merged({hp = 0, bullet = 1.0})
@@ -90,7 +93,18 @@ static func wave_config(n: int) -> Dictionary:
 		bullet = min(g.bullet_max, 1.0 + g.bullet_speedup * level),
 	}
 
-# A boss entry scaled for its lap through BOSS_ORDER (0 = first time). Bullet speed is
+# The i-th boss of this run (0 = first). Laps are shuffled copies of BOSS_POOL; a lap
+# never starts with the boss that ended the last one.
+func _boss_pick(i: int) -> String:
+	while _boss_picks.size() <= i:
+		var lap = Config.BOSS_POOL.duplicate()
+		lap.shuffle()
+		if lap.size() > 1 and not _boss_picks.is_empty() and lap[0] == _boss_picks.back():
+			lap.reverse()
+		_boss_picks.append_array(lap)
+	return _boss_picks[i]
+
+# A boss entry scaled for its lap through BOSS_POOL (0 = first time). Bullet speed is
 # scaled through the wave's `bullet` multiplier instead.
 static func _boss_for_lap(b: Dictionary, lap: int) -> Dictionary:
 	var s = b.duplicate()

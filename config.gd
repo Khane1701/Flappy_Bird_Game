@@ -70,7 +70,7 @@ const QUIPS = {
 		}
 	},
 	"wave":
-	{at = {2: "There's MORE of them?", 3: "Who keeps sending these?", 6: "I want a raise."}},
+	{at = {2: "There's MORE of them?", 4: "Who keeps sending these?", 6: "I want a raise."}},
 	"start": {chance = 0.35, lines = ["Round two.", "Let's go!", "Spicy mode."]},
 	"retry":
 	{
@@ -261,7 +261,7 @@ const ENEMY_TYPES = {
 }
 # Waves 1..WAVES.size() are hand-made: `rows` = enemy type per row, top to bottom.
 # After them, waves are generated from WAVE_GEN and get harder every wave.
-# Every BOSS_EVERY-th wave is a boss fight instead (BOSSES, in BOSS_ORDER, repeating).
+# Every BOSS_EVERY-th wave is a boss fight instead (a random one from BOSS_POOL).
 const WAVES = [
 	{rows = ["grunt", "grunt", "grunt"], cols = 1, fire_delay = 2.0},
 	{rows = ["grunt", "tank", "tank", "grunt"], cols = 2, fire_delay = 1.6},
@@ -285,15 +285,17 @@ const WAVE_GEN = {
 	bullet_max = 1.5,
 	hp_every = 4,
 }
-const BOSS_EVERY: int = 4
-const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
+const BOSS_EVERY: int = 5
+# Bosses come in laps: each lap is BOSS_POOL in a random order (never the same boss twice
+# in a row), so every boss shows up once per lap.
+const BOSS_POOL = ["mothership", "overlord", "pipe_king"]
 const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
 # its `attacks` in order, waiting `pause` [min, max] s between them. Before each attack it
 # flashes for BOSS_TELEGRAPH s.
 # Below `rage_at` of its hp it turns `rage_tint` and attacks `rage_speedup` x faster.
-# Bosses come in BOSS_ORDER and loop. Each time one comes back its hp is multiplied by
+# Bosses come in random laps (BOSS_POOL). Each time one comes back its hp is multiplied by
 # `hp_growth`, and BOSS_LOOP scales the rest. `drops` = guaranteed pickups.
 #   spread   one volley: `shots` angles (aimed at the bird if `aim`)
 #   burst    `count` aimed shots, `interval` s apart
@@ -418,7 +420,7 @@ const BOSSES = {
 		],
 	},
 }
-# Per lap through BOSS_ORDER (multiplied once per lap): bosses fire faster bullets, wait
+# Per lap through BOSS_POOL (multiplied once per lap): bosses fire faster bullets, wait
 # less between attacks, sweep faster and are worth more points.
 const BOSS_LOOP = {bullet_speed = 1.12, pause = 0.88, sweep_speed = 1.1, points = 1.5}
 const ROW_GAP: float = 90.0
