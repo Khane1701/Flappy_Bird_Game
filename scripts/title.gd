@@ -9,8 +9,11 @@ var _name_y : float
 func _ready():
 	$box/name.text = Config.GAME_TITLE
 	$box/subtitle.text = Config.TITLE_SUBTITLE
-	$box/hint.text = Config.TITLE_HINT
+	refresh_controls()
 	_name_y = $box/name.position.y
+
+func refresh_controls():
+	$box/hint.text = Controls.text(Config.TITLE_HINT)
 
 func open(best: int):
 	$box/best.text = Config.BEST_TEXT % best

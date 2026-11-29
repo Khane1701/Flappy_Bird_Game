@@ -13,19 +13,22 @@ const INTRO_DIALOGUE = [
 ]
 const DIALOGUE_CHARS_PER_SEC: float = 40.0
 
+# Hints use %s for the input verb, picked by device (scripts/controls.gd).
+const INPUT_VERB = {"touch": "Tap", "keys": "Press Space"}
+
 # Title screen. The subtitle is the setup for the twist.
-const GAME_TITLE = "JUST A BIRD GAME"
-const TITLE_SUBTITLE = "Nothing weird happens. Promise."
-const TITLE_HINT = "Press Space/Tap to flap"
+const GAME_TITLE = "LITERALLY JUST FLAPPY BIRD"
+const TITLE_SUBTITLE = "I promise nothing else happens."
+const TITLE_HINT = "%s to flap"
 const TITLE_FADE: float = 0.35  # seconds the title takes to fade out
 const HOVER_RANGE: float = 10.0  # px the bird bobs on the title / ready screen
 const HOVER_SPEED: float = 3.0  # rad/s
 
-const HINT_CLASSIC = "Press Space/Tap to flap"
+const HINT_CLASSIC = "%s to flap"
 const HINT_SHOOTER = ""
 const WAVE_BANNER = "WAVE %d"
 const GAME_OVER_TITLE = "GAME OVER"
-const RETRY_HINT = "Press Space/Tap to retry"
+const RETRY_HINT = "%s to retry"
 const SCORE_TEXT = "SCORE %d"
 const BEST_TEXT = "BEST %d"
 const NEW_BEST_TEXT = "NEW BEST!"
@@ -62,7 +65,8 @@ const QUIPS = {
 			100: "Unstoppable."
 		}
 	},
-	"wave": {at = {2: "There's MORE of them?", 4: "Who keeps sending these?", 6: "I want a raise."}},
+	"wave":
+	{at = {2: "There's MORE of them?", 4: "Who keeps sending these?", 6: "I want a raise."}},
 	"start": {chance = 0.35, lines = ["Lasers: on.", "Round two.", "Let's go!", "Spicy mode."]},
 	"retry":
 	{
@@ -78,7 +82,8 @@ const QUIPS = {
 		interrupt = true,
 		lines = ["Again.", "One more.", "Focus this time."]
 	},
-	"hurt": {at = {1: "Last feather!"}, chance = 0.35, lines = ["Ouch!", "Hey!", "Watch it!", "My wing!"]},
+	"hurt":
+	{at = {1: "Last feather!"}, chance = 0.35, lines = ["Ouch!", "Hey!", "Watch it!", "My wing!"]},
 	"death":
 	{
 		at = {0: "Not even ONE?"},
@@ -86,11 +91,21 @@ const QUIPS = {
 		interrupt = true,
 		lines = ["That was your fault.", "My feathers...", "I blame the controls.", "Ow."]
 	},
-	"pickup": {at = {"extra_life": "Spare bird!"}, chance = 0.2, lines = ["Ooh, shiny.", "Mine!", "Yoink."]},
+	"pickup":
+	{at = {"extra_life": "Spare bird!"}, chance = 0.2, lines = ["Ooh, shiny.", "Mine!", "Yoink."]},
 	"combo": {at = {3: "I'm on fire!", 5: "MAXIMUM BIRD."}},
-	"boss": {interrupt = true, lines = ["That's a big one.", ["Oh no.", "Oh no no no."], "Is that... my landlord?"]},
-	"boss_down": {interrupt = true, lines = ["Who's the boss now?", "Big bird wins.", "And STAY down."]},
-	"best": {interrupt = true, lines = ["New record. Obviously.", "Frame that score.", "Told you I'm good."]},
+	"boss":
+	{
+		interrupt = true,
+		lines = ["That's a big one.", ["Oh no.", "Oh no no no."], "Is that... my landlord?"]
+	},
+	"boss_down":
+	{interrupt = true, lines = ["Who's the boss now?", "Big bird wins.", "And STAY down."]},
+	"best":
+	{
+		interrupt = true,
+		lines = ["New record. Obviously.", "Frame that score.", "Told you I'm good."]
+	},
 }
 const QUIP_TIME: float = 1.4  # seconds a line stays after it finishes typing
 const QUIP_COOLDOWN: float = 4.0  # random lines wait this long after any quip
@@ -291,7 +306,14 @@ const BOSSES = {
 			{kind = "spread", shots = [-40.0, -20.0, 0.0, 20.0, 40.0], aim = false, speed = 360.0},
 			{kind = "burst", count = 5, interval = 0.15, speed = 520.0},
 			{kind = "summon", type = "diver", count = 2},
-			{kind = "spiral", count = 14, interval = 0.07, from = -65.0, step = 10.0, speed = 340.0},
+			{
+				kind = "spiral",
+				count = 14,
+				interval = 0.07,
+				from = -65.0,
+				step = 10.0,
+				speed = 340.0
+			},
 		],
 	},
 	"overlord":
@@ -313,11 +335,25 @@ const BOSSES = {
 		max_minions = 3,
 		attacks =
 		[
-			{kind = "beam", warn = 0.9, time = 0.7, width = 40.0, track = 260.0, color = Color(1, 0.3, 0.9)},
+			{
+				kind = "beam",
+				warn = 0.9,
+				time = 0.7,
+				width = 40.0,
+				track = 260.0,
+				color = Color(1, 0.3, 0.9)
+			},
 			{kind = "spread", shots = [-24.0, -12.0, 0.0, 12.0, 24.0], aim = true, speed = 420.0},
 			{kind = "charge", windup = 0.7, track = 300.0, speed = 950.0, reach = 150.0},
 			{kind = "summon", type = "gunner", count = 2},
-			{kind = "beam", warn = 0.7, time = 0.7, width = 40.0, track = 320.0, color = Color(1, 0.3, 0.9)},
+			{
+				kind = "beam",
+				warn = 0.7,
+				time = 0.7,
+				width = 40.0,
+				track = 320.0,
+				color = Color(1, 0.3, 0.9)
+			},
 			{kind = "spiral", count = 18, interval = 0.05, from = 80.0, step = -9.0, speed = 360.0},
 		],
 	},
@@ -411,8 +447,8 @@ const PICKUPS = {
 		sprite = "",
 	},
 	"reflector":
+	# Breakout paddle in front of the bird. Enemy bullets bounce back, angled by where they hit,
 	{
-		# Breakout paddle in front of the bird. Enemy bullets bounce back, angled by where they hit,
 		# and ricochet off the top/bottom until they hit an enemy or leave on the right.
 		type = "reflector",
 		duration = 10.0,
@@ -448,7 +484,11 @@ const PICKUP_SPEED: float = 180.0
 # SFX: an array of paths picks a random variant each play.
 
 const SFX = {
-	"flap": ["res://assets/Sound assets/SFX/sfxBird flap1.ogg", "res://assets/Sound assets/SFX/sfxBird flap2.ogg"],
+	"flap":
+	[
+		"res://assets/Sound assets/SFX/sfxBird flap1.ogg",
+		"res://assets/Sound assets/SFX/sfxBird flap2.ogg"
+	],
 	"score": "",  # passing a pipe
 	"shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
 	"enemy_shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
@@ -476,7 +516,11 @@ const SFX = {
 const MUSIC = {
 	"title": "res://assets/Sound assets/Menu BGM.ogg",
 	"classic": "",
-	"shooter_intro": ["res://assets/Sound assets/Main BGM-First_transition.ogg", "res://assets/Sound assets/Main BGM Loop.ogg"],
+	"shooter_intro":
+	[
+		"res://assets/Sound assets/Main BGM-First_transition.ogg",
+		"res://assets/Sound assets/Main BGM Loop.ogg"
+	],
 	"dialogue": "",
 	"shooter": "res://assets/Sound assets/Main BGM Loop.ogg",
 	"game_over": "",

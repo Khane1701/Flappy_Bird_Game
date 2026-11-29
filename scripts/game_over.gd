@@ -7,8 +7,11 @@ var _accept_at : int = 0
 
 func _ready():
 	$title.text = Config.GAME_OVER_TITLE
-	$hint.text = Config.RETRY_HINT
+	refresh_controls()
 	visibility_changed.connect(func(): _accept_at = Time.get_ticks_msec() + INPUT_DELAY_MS)
+
+func refresh_controls():
+	$hint.text = Controls.text(Config.RETRY_HINT)
 
 func show_result(score: int, best: int, new_best: bool):
 	$result.text = (Config.SCORE_TEXT % score) + "    " + (Config.BEST_TEXT % best)

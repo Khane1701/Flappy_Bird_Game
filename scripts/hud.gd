@@ -29,9 +29,16 @@ func banner(text: String):
 func set_status(text: String):
 	$status.text = text
 
+var _hint : String = ""
+
+# text may hold %s for the input verb (Controls).
 func show_hint(text: String):
-	$hint.text = text
+	_hint = text
+	$hint.text = Controls.text(text)
 	$hint.visible = text != ""
+
+func refresh_controls():
+	show_hint(_hint)
 
 func show_best(best: int):
 	$best.text = Config.BEST_TEXT % best

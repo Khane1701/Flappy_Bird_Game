@@ -145,6 +145,12 @@ func end_run():
 	mode = Mode.SHOOTER
 	new_game()
 
+# Hints follow the device in use ("Tap" vs "Press Space").
+func _input(event):
+	if Controls.update(event):
+		for ui in [$hud, $title, $game_over]:
+			ui.refresh_controls()
+
 func _unhandled_input(event):
 	if not event.is_action_pressed("flap"):
 		return
