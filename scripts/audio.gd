@@ -31,14 +31,30 @@ func _ready():
 	add_child(_music)
 	_warm()
 
-# Loads every sound and track up front: a first-time load mid-run stalls a frame on web.
+# Sounds and music are WAV (QOA): starting an Ogg Vorbis stream costs 5-200 ms on web, every play.
+# Looping music loops through its import settings (edit/loop_mode).
+# Loads every sound and track up front, and plays each sound once silently: a first-time
+# load or play mid-run stalls a frame on web.
 func _warm():
+	var p = AudioStreamPlayer.new()
+	p.volume_db = -80.0
+	add_child(p)
+	for entry in Config.SFX.values():
+		for path in (entry if entry is Array else [entry]):
+			if path != "":
+				p.stream = _load_path(path)
+				p.play()
+	p.queue_free()
 	for table in [Config.SFX, Config.MUSIC]:
 		for entry in table.values():
-			if entry is Array:
-				_intro_then_loop(entry[0], entry[1])
+			if table == Config.MUSIC:
+				if entry is Array:
+					_interactive(entry[0], entry[1])
+				elif entry != "":
+					_interactive("", entry)
 			else:
-				_load_path(entry)
+				for path in (entry if entry is Array else [entry]):
+					_load_path(path)
 
 func play(sound: String):
 	var stream = _load(Config.SFX, sound)
@@ -51,8 +67,7 @@ func play(sound: String):
 	p.play()
 
 # Crossfades to a track; "" fades out. Re-requesting the current track does nothing.
-# A track of [intro, loop] plays the intro once, then the loop (one AudioStreamInteractive,
-# so the loop is ready before the intro ends: no gap and no stall at the drop).
+# A track of [intro, loop] plays the intro once, then the loop, with no gap at the drop.
 func music(track: String):
 	if track == _track:
 		return
@@ -60,12 +75,10 @@ func music(track: String):
 	var entry = Config.MUSIC.get(track, "") if track != "" else ""
 	var stream : AudioStream = null
 	if entry is Array:
-		stream = _intro_then_loop(entry[0], entry[1])
-	elif track != "":
-		stream = _load(Config.MUSIC, track)
-		if stream and "loop" in stream:
-			stream.loop = true
-	_in_intro = stream is AudioStreamInteractive
+		stream = _interactive(entry[0], entry[1])
+	elif entry != "":
+		stream = _interactive("", entry)
+	_in_intro = entry is Array
 	if _fade:
 		_fade.kill()   # a newer request wins over a fade still in progress
 	_fade = create_tween()
@@ -85,20 +98,22 @@ func _process(_delta):
 		_in_intro = false
 		drop.emit()
 
-func _intro_then_loop(intro_path: String, loop_path: String) -> AudioStream:
+# Every track plays as an AudioStreamInteractive: [intro ->] loop. On web, starting a plain
+# looping stream stalls ~150 ms; this starts at once and hands over to the loop seamlessly.
+func _interactive(intro_path: String, loop_path: String) -> AudioStream:
 	var key = intro_path + "|" + loop_path
 	if _cache.has(key):
 		return _cache[key]
-	var intro = _load_path(intro_path)
-	var loop = _load_path(loop_path)
-	if loop and "loop" in loop:
-		loop.loop = true
+	var clips = [_load_path(intro_path), _load_path(loop_path)].filter(func(c): return c != null)
+	if clips.is_empty():
+		return null
 	var s = AudioStreamInteractive.new()
-	s.clip_count = 2
-	s.set_clip_stream(0, intro)
-	s.set_clip_stream(1, loop)
-	s.set_clip_auto_advance(0, AudioStreamInteractive.AUTO_ADVANCE_ENABLED)
-	s.set_clip_auto_advance_next_clip(0, 1)
+	s.clip_count = clips.size()
+	for i in clips.size():
+		s.set_clip_stream(i, clips[i])
+	if clips.size() == 2:
+		s.set_clip_auto_advance(0, AudioStreamInteractive.AUTO_ADVANCE_ENABLED)
+		s.set_clip_auto_advance_next_clip(0, 1)
 	s.initial_clip = 0
 	_cache[key] = s
 	return s

@@ -39,6 +39,7 @@ var run_started_ms : int = 0
 
 func _ready():
 	Sprites.warm()
+	_warm_effects()
 	move_child($lasers, $waves.get_index())   # bullets draw behind enemies (and the bird)
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
 	$pipes.center_y = ground_top / 2
@@ -85,6 +86,32 @@ func _ready():
 		heard_drop = true   # joke seen in an earlier session: no intro wait
 	new_game()
 	set_state(State.TITLE)
+	_warm_layers()
+
+# Draws each effect once behind the background at launch, so the first hit of a run doesn't
+# stall a frame compiling its shaders (noticeable on web).
+func _warm_effects():
+	var holder = Node2D.new()
+	holder.z_index = RenderingServer.CANVAS_ITEM_Z_MIN
+	add_child(holder)
+	Fx.burst(holder, screen_size / 2, Color.WHITE)
+	Fx.float_text(holder, screen_size / 2, "0", Color.WHITE)
+	get_tree().create_timer(1.0).timeout.connect(holder.queue_free)
+
+# Draws the HUD and game over screens for two frames at launch, on a layer underneath the
+# (opaque) background: their first real appearance would otherwise stall a frame on web.
+func _warm_layers():
+	$game_over.show_result(0, 0, true)
+	var layers = {$hud: $hud.layer, $game_over: $game_over.layer}
+	for l in layers:
+		l.layer = -128
+		l.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for l in layers:
+		l.layer = layers[l]
+	$hud.visible = state != State.TITLE
+	$game_over.visible = state == State.DEAD
 
 func set_state(new_state: State):
 	state = new_state

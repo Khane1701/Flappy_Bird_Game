@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://5pjtnseb7bdv"
+path="res://.godot/imported/sfxHit.wav-709f1010559e131e6f55574f9f072ab9.sample"
+
+[deps]
+
+source_file="res://assets/Sound assets/SFX/sfxHit.wav"
+dest_files=["res://.godot/imported/sfxHit.wav-709f1010559e131e6f55574f9f072ab9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

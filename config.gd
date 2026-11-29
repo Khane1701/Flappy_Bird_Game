@@ -638,22 +638,22 @@ const ART_SCALE: float = 3.0
 const SFX = {
 	"flap":
 	[
-		"res://assets/Sound assets/SFX/sfxBird flap1.ogg",
-		"res://assets/Sound assets/SFX/sfxBird flap2.ogg"
+		"res://assets/Sound assets/SFX/sfxBird flap1.wav",
+		"res://assets/Sound assets/SFX/sfxBird flap2.wav"
 	],
 	"score": "",  # passing a pipe
-	"shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
-	"enemy_shoot": "res://assets/Sound assets/SFX/sfxLASER.ogg",
-	"enemy_hit": "res://assets/Sound assets/SFX/sfxHit.ogg",
-	"enemy_die": "res://assets/Sound assets/SFX/sfxHit.ogg",
-	"pipe_hit": "res://assets/Sound assets/SFX/sfxHit.ogg",
+	"shoot": "res://assets/Sound assets/SFX/sfxLASER.wav",
+	"enemy_shoot": "res://assets/Sound assets/SFX/sfxLASER.wav",
+	"enemy_hit": "res://assets/Sound assets/SFX/sfxHit.wav",
+	"enemy_die": "res://assets/Sound assets/SFX/sfxHit.wav",
+	"pipe_hit": "res://assets/Sound assets/SFX/sfxHit.wav",
 	"pipe_break": "",
-	"pickup": "res://assets/Sound assets/SFX/sfxCoin.ogg",
+	"pickup": "res://assets/Sound assets/SFX/sfxCoin.wav",
 	"shield_hit": "",
 	"shield_break": "",
 	"reflect": "",
 	"powerup_end": "",
-	"hurt": "res://assets/Sound assets/SFX/sfxBird get hit.ogg",
+	"hurt": "res://assets/Sound assets/SFX/sfxBird get hit.wav",
 	"death": "",
 	"wave": "",
 	"enemy_dive": "",
@@ -666,15 +666,15 @@ const SFX = {
 # Classic is silent. The first shooter run plays "shooter_intro"; its first wave starts on
 # the drop (intro -> loop). Every later run (retries too) uses "shooter" and starts at once.
 const MUSIC = {
-	"title": "res://assets/Sound assets/Menu BGM.ogg",
+	"title": "res://assets/Sound assets/Menu BGM.wav",
 	"classic": "",
 	"shooter_intro":
 	[
-		"res://assets/Sound assets/Main BGM-First_transition.ogg",
-		"res://assets/Sound assets/Main BGM Loop.ogg"
+		"res://assets/Sound assets/Main BGM-First_transition.wav",
+		"res://assets/Sound assets/Main BGM Loop.wav"
 	],
 	"dialogue": "",
-	"shooter": "res://assets/Sound assets/Main BGM Loop.ogg",
+	"shooter": "res://assets/Sound assets/Main BGM Loop.wav",
 	"game_over": "",
 }
 const MUSIC_VOLUME_DB: float = -6.0

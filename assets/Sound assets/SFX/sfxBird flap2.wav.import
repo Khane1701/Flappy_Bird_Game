@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bmbb1d7rwpndo"
+path="res://.godot/imported/sfxBird flap2.wav-d521ebd9011dd964c9d0ea0a3d7de019.sample"
+
+[deps]
+
+source_file="res://assets/Sound assets/SFX/sfxBird flap2.wav"
+dest_files=["res://.godot/imported/sfxBird flap2.wav-d521ebd9011dd964c9d0ea0a3d7de019.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
