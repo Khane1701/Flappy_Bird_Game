@@ -52,6 +52,7 @@ func _ready():
 	$waves.enemy_killed.connect(_on_enemy_killed)
 	$waves.fire.connect($lasers.fire_enemy)
 	$waves.boss_hp.connect($hud.set_boss)
+	$waves.boss_progress.connect($hud.set_boss_progress)
 	combo.changed.connect(_on_combo_changed)
 	bird.hurt.connect(damage)
 	bird.get_node("gun").fired.connect($lasers.fire_player)
@@ -80,6 +81,7 @@ func set_state(new_state: State):
 	$hud.show_hint(HINTS[mode] if state == State.READY else "")
 	$hud.show_best(Save.best(SAVE_KEYS[mode]) if state == State.READY else 0)
 	$hud.show_lives(mode == Mode.SHOOTER)
+	$hud.show_boss_progress(mode == Mode.SHOOTER)
 	$game_over.visible = state == State.DEAD
 	_update_music()
 

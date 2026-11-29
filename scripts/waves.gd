@@ -10,6 +10,7 @@ extends Node2D
 signal wave_started(number, boss_name)   # boss_name is "" for normal waves
 signal enemy_killed(pos, type)           # type: the ENEMY_TYPES / BOSSES entry
 signal boss_hp(boss_name, hp, max_hp)
+signal boss_progress(fraction, boss_name)   # 0..1 toward the next boss wave
 signal fire(pos, velocity)
 
 const BOSS_SCRIPT = preload("res://scripts/boss.gd")
@@ -46,6 +47,7 @@ func reset():
 	for c in get_children():
 		if c is not Timer:
 			c.queue_free()
+	_emit_progress()
 
 func _snap_to_origin():
 	_phase = 0.0
@@ -62,6 +64,7 @@ func start_next_wave():
 	else:
 		_spawn_grid()
 	_total = alive
+	_emit_progress()
 	wave_started.emit(wave, _cfg.boss.name if _cfg.has("boss") else "")
 	Audio.play("wave")
 
@@ -158,6 +161,15 @@ func _physics_process(delta):
 	position.y = sin(_phase) * Config.MARCH_RANGE
 	position.x -= Config.ADVANCE_SPEED * (speed / Config.MARCH_SPEED.y) * delta
 
+# Waves cleared since the last boss (plus how much of the current one is cleared), out of
+# the normal waves before the next boss. During a boss fight it counts toward the one after.
+func _emit_progress():
+	var n = Config.BOSS_EVERY
+	var done = 0.0
+	if wave % n != 0:   # wave 0 (not started) and boss waves count as 0
+		done = (wave - 1) % n + 1.0 - float(alive) / max(1, _total)
+	boss_progress.emit(clamp(done / (n - 1), 0.0, 1.0), wave_config((wave / n + 1) * n).boss.name)
+
 # 1.0 with a full wave, approaching 0.0 as it's cleared.
 func _strength() -> float:
 	return float(alive - 1) / max(1, _total - 1)
@@ -165,6 +177,7 @@ func _strength() -> float:
 func _on_enemy_killed(pos: Vector2, type: Dictionary):
 	alive -= 1
 	enemy_killed.emit(pos, type)
+	_emit_progress()
 	if alive <= 0:
 		_fire_timer.stop()
 		_next_timer.start(Config.NEXT_WAVE_DELAY)

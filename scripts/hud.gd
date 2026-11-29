@@ -4,6 +4,43 @@ extends CanvasLayer
 
 const LIFE_ICON = preload("res://assets/flappy_bird_assets/bird1.png")
 
+var _progress : ProgressBar
+
+# The "next boss" bar along the bottom, under the boss hp bar. Built here, styled like it.
+func _ready():
+	_progress = ProgressBar.new()
+	_progress.show_percentage = false
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress.max_value = 1.0
+	_progress.step = 0.0
+	_progress.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE)
+	_progress.offset_left = -260.0
+	_progress.offset_right = 260.0
+	_progress.offset_top = -30.0
+	_progress.offset_bottom = -10.0
+	_progress.add_theme_stylebox_override("background", $boss.get_theme_stylebox("background"))
+	var fill : StyleBoxFlat = $boss.get_theme_stylebox("fill").duplicate()
+	fill.bg_color = Config.BOSS_PROGRESS_COLOR
+	_progress.add_theme_stylebox_override("fill", fill)
+	var label = Label.new()
+	label.name = "name"
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	_progress.add_child(label)
+	_progress.visible = false
+	add_child(_progress)
+
+func set_boss_progress(fraction: float, boss_name: String):
+	create_tween().tween_property(_progress, "value", fraction, 0.25)
+	_progress.get_node("name").text = Config.BOSS_PROGRESS_TEXT % boss_name
+
+func show_boss_progress(on: bool):
+	_progress.visible = on
+
 func set_score(score: int):
 	$score.text = str(score)
 
