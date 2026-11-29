@@ -91,12 +91,8 @@ func _attack(a: Dictionary):
 			summon.emit(a.type, a.count, global_position)
 		"beam":
 			_start_move(a)
-			var beam = BEAM.new()
-			beam.cfg = a
-			beam.scale = Vector2.ONE / scale   # draw in screen pixels
-			beam.position = Vector2(-20, 0)
-			beam.length = global_position.x - 20 * scale.x
-			add_child(beam)
+			for pod in a.get("pods", [null]):
+				_beam(a, pod)
 			Audio.play("beam_warn")
 		"charge":
 			_start_move(a)
@@ -115,6 +111,21 @@ func _attack(a: Dictionary):
 				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x + a.get("back", 0.0), _gap_y(a.gap), a.gap, a.fade)])
 		"crusher":
 			_crusher(a)
+
+# One beam of a "beam" attack. pod = null: from the mouth, left to the screen edge.
+# pod = a point on the art (art pixels from the sprite's center): fires outward through it.
+func _beam(a: Dictionary, pod):
+	var beam = BEAM.new()
+	beam.cfg = a
+	beam.scale = Vector2.ONE / scale   # draw in screen pixels
+	if pod == null:
+		beam.position = Vector2(-20, 0)
+		beam.length = global_position.x - 20 * scale.x
+	else:
+		beam.position = pod * Config.ART_SCALE / scale.x
+		beam.rotation = pod.angle() + PI   # the beam is drawn toward -x
+		beam.length = 1400.0               # past any screen edge
+	add_child(beam)
 
 func _start_move(a: Dictionary):
 	_move = a

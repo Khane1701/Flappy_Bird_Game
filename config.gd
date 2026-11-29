@@ -361,6 +361,8 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 #   summon   `count` enemies of `type` join the fight (never more than `max_minions` alive)
 #   beam     slides toward the bird's lane at `track` px/s while a warning line flashes for
 #            `warn` s, then fires a `width` px laser to the left edge for `time` s
+#            optional `pods`: points on the art (art px from its centre); one laser fires
+#            outward through each instead (see OVERLORD_PODS)
 #   charge   shakes for `windup` s with a warning line along its lane, lining up with the bird
 #            (`track` px/s) for the first `lock` fraction of it, then holding that lane; then
 #            rams left at `speed` px/s until its centre reaches x = `reach`, and eases back
@@ -373,6 +375,12 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 #   crusher  a ghost pipe pair appears on the bird's column for `warn` s, showing a `gap` px
 #            opening at a random height, then turns solid for `time` s and fades away
 # Normal pipes stop spawning during boss fights.
+# The overlord's six laser pods on its art (art pixels from the sprite's center):
+# the side cannons and the four corner pods. Its beams fire outward through each.
+const OVERLORD_PODS = [
+	Vector2(-24, 0), Vector2(24, 0),
+	Vector2(-12, -14.5), Vector2(12, -14.5), Vector2(-12, 14.5), Vector2(12, 14.5),
+]
 const BOSSES = {
 	"mothership":
 	{
@@ -427,9 +435,10 @@ const BOSSES = {
 				kind = "beam",
 				warn = 1.3,
 				time = 0.7,
-				width = 40.0,
+				width = 28.0,
 				track = 220.0,
-				color = Color(1, 0.3, 0.9)
+				color = Color(1, 0.3, 0.9),
+				pods = OVERLORD_PODS,
 			},
 			{kind = "spread", shots = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0], aim = true, speed = 330.0},
 			{
@@ -445,9 +454,10 @@ const BOSSES = {
 				kind = "beam",
 				warn = 1.1,
 				time = 0.7,
-				width = 40.0,
+				width = 28.0,
 				track = 260.0,
-				color = Color(1, 0.3, 0.9)
+				color = Color(1, 0.3, 0.9),
+				pods = OVERLORD_PODS,
 			},
 			{kind = "spiral", count = 18, interval = 0.07, from = 80.0, step = -9.0, speed = 280.0},
 		],
