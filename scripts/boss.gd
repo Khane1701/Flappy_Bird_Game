@@ -112,7 +112,7 @@ func _attack(a: Dictionary):
 				_queue.append([i * a.interval, func(): _wall(a)])
 		"pipes":
 			for i in a.count:
-				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x, _gap_y(a.gap), a.gap, a.fade)])
+				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x + a.get("back", 0.0), _gap_y(a.gap), a.gap, a.fade)])
 		"crusher":
 			_crusher(a)
 

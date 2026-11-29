@@ -308,7 +308,8 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 #            except a `gap` px opening at a random height (fly through it, like a pipe)
 #   pipes    `count` pipe pairs, `interval` s apart, launched from the boss with a `gap` px
 #            opening at a random height. Each fades in as a harmless ghost for `fade` s, then
-#            turns solid and scrolls like a normal pipe (and can be shot apart).
+#            turns solid and scrolls like a normal pipe (and can be shot apart). They appear
+#            `back` px behind the boss's mouth (further right = more room).
 #   crusher  a ghost pipe pair appears on the bird's column for `warn` s, showing a `gap` px
 #            opening at a random height, then turns solid for `time` s and fades away
 # Normal pipes stop spawning during boss fights.
@@ -405,12 +406,12 @@ const BOSSES = {
 		max_minions = 4,
 		attacks =
 		[
-			{kind = "pipes", count = 3, interval = 1.1, gap = 230.0, fade = 0.7},
+			{kind = "pipes", count = 3, interval = 1.1, gap = 230.0, fade = 0.7, back = 120.0},
 			{kind = "spread", shots = [-30.0, -15.0, 0.0, 15.0, 30.0], aim = true, speed = 310.0},
 			{kind = "crusher", warn = 1.4, time = 0.7, gap = 220.0},
 			{kind = "wall", count = 2, interval = 1.0, gap = 210.0, spacing = 42.0, speed = 250.0},
 			{kind = "summon", type = "diver", count = 3},
-			{kind = "pipes", count = 4, interval = 0.85, gap = 220.0, fade = 0.6},
+			{kind = "pipes", count = 4, interval = 0.85, gap = 220.0, fade = 0.6, back = 120.0},
 			{kind = "burst", count = 6, interval = 0.18, speed = 410.0},
 			{kind = "crusher", warn = 1.2, time = 0.7, gap = 210.0},
 			{kind = "charge", windup = 1.3, lock = 0.55, track = 240.0, speed = 600.0, reach = 180.0},
