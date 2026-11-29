@@ -35,7 +35,7 @@ const BEST_TEXT = "BEST %d"
 const NEW_BEST_TEXT = "NEW BEST!"
 const COMBO_TEXT = "x%d COMBO"
 const BOSS_BANNER = "WARNING\n%s"
-const BOSS_PROGRESS_TEXT = "DANGER METER"   # bar at the bottom, fills toward the next boss
+const BOSS_PROGRESS_TEXT = "DANGER METER"  # bar at the bottom, fills toward the next boss
 const BOSS_PROGRESS_COLOR: Color = Color(1, 0.75, 0.2)
 
 # Quips: short lines the bird says in a small bubble, without pausing the game.
@@ -251,18 +251,18 @@ const DEV_CLEAR_SAVE_KEY: Key = KEY_F3
 # shooter game over and on the title once the shooter is unlocked. Players sign in with a
 # name + password, so their scores follow them across browsers.
 # Off when the URL is empty or res://secrets.gd (the signing key, gitignored) is missing.
-const LEADERBOARD_URL = "https://flappy-leaderboard.tonasthesecond.workers.dev"   # e.g. "https://flappy-leaderboard.<you>.workers.dev", no trailing /
-const LEADERBOARD_MODE = "shooter"   # only the shooter is ranked (classic is rigged to end)
-const LEADERBOARD_SIZE: int = 50     # rows fetched; the list scrolls
-const LEADERBOARD_TIMEOUT: float = 8.0   # seconds per request
+const LEADERBOARD_URL = "https://flappy-leaderboard.tonasthesecond.workers.dev"  # e.g. "https://flappy-leaderboard.<you>.workers.dev", no trailing /
+const LEADERBOARD_MODE = "shooter"  # only the shooter is ranked (classic is rigged to end)
+const LEADERBOARD_SIZE: int = 50  # rows fetched; the list scrolls
+const LEADERBOARD_TIMEOUT: float = 8.0  # seconds per request
 const BOARD_TITLE = "LEADERBOARD"
-const BOARD_DEADZONE: int = 40   # px around the panel where taps don't flap/restart
+const BOARD_DEADZONE: int = 40  # px around the panel where taps don't flap/restart
 const BOARD_NAME_HINT = "name"
 const BOARD_PASSWORD_HINT = "password"
 const BOARD_SIGN_IN = "SIGN IN"
 const BOARD_SIGN_OUT = "sign out"
 const BOARD_SIGNED_IN = "Playing as %s"
-const BOARD_SIGN_IN_TO_POST = "Sign in to post your %d"   # a finished run waits for sign-in
+const BOARD_SIGN_IN_TO_POST = "Sign in to post your %d"  # a finished run waits for sign-in
 const BOARD_SIGN_IN_PROMPT = "New name = new account"
 const BOARD_CREATED = "Welcome, %s!"
 const BOARD_LOADING = "Loading..."
@@ -271,14 +271,14 @@ const BOARD_RANK = "You're #%d  (best %d)"
 const BOARD_NEW_BEST = "New best! You're #%d"
 const BOARD_EMPTY = "No scores yet. Be the first!"
 const BOARD_OFFLINE = "Leaderboard offline"
-const BOARD_ROW = "%d.  %s"   # rank, name (score is right-aligned)
+const BOARD_ROW = "%d.  %s"  # rank, name (score is right-aligned)
 const BOARD_ERROR_COLOR: Color = Color8(200, 40, 30)
 # Board look, picked from the sprites: sand from the ground, orange + brown from the restart button.
 const BOARD_SAND: Color = Color8(222, 215, 152)
-const BOARD_SAND_DARK: Color = Color8(204, 194, 128)   # every other row, scrollbar track
-const BOARD_BROWN: Color = Color8(85, 48, 6)           # borders, text outlines
-const BOARD_ORANGE: Color = Color8(230, 97, 29)        # buttons
-const BOARD_ORANGE_DARK: Color = Color8(189, 78, 21)   # pressed buttons
+const BOARD_SAND_DARK: Color = Color8(204, 194, 128)  # every other row, scrollbar track
+const BOARD_BROWN: Color = Color8(85, 48, 6)  # borders, text outlines
+const BOARD_ORANGE: Color = Color8(230, 97, 29)  # buttons
+const BOARD_ORANGE_DARK: Color = Color8(189, 78, 21)  # pressed buttons
 
 # Combo (shooter): a kill streak with no timeout. Every COMBO_STEP kills in a streak
 # the next kills score 1 more (2 in a row -> next kill is worth 2), up to COMBO_MAX.
@@ -431,8 +431,15 @@ const BOSSES = {
 				track = 220.0,
 				color = Color(1, 0.3, 0.9)
 			},
-			{kind = "spread", shots = [-24.0, -12.0, 0.0, 12.0, 24.0], aim = true, speed = 330.0},
-			{kind = "charge", windup = 1.3, lock = 0.55, track = 260.0, speed = 620.0, reach = 150.0},
+			{kind = "spread", shots = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0], aim = true, speed = 330.0},
+			{
+				kind = "charge",
+				windup = 1.3,
+				lock = 0.55,
+				track = 260.0,
+				speed = 620.0,
+				reach = 150.0
+			},
 			{kind = "summon", type = "gunner", count = 2},
 			{
 				kind = "beam",
@@ -470,8 +477,15 @@ const BOSSES = {
 			{kind = "summon", type = "diver", count = 3},
 			{kind = "pipes", count = 4, interval = 0.85, gap = 220.0, fade = 0.6, back = 120.0},
 			{kind = "burst", count = 6, interval = 0.18, speed = 410.0},
-			{kind = "crusher", warn = 1.2, time = 0.7, gap = 210.0},
-			{kind = "charge", windup = 1.3, lock = 0.55, track = 240.0, speed = 600.0, reach = 180.0},
+			{kind = "crusher", warn = 2.2, time = 0.7, gap = 210.0},
+			{
+				kind = "charge",
+				windup = 1.3,
+				lock = 0.55,
+				track = 240.0,
+				speed = 600.0,
+				reach = 180.0
+			},
 		],
 	},
 }
