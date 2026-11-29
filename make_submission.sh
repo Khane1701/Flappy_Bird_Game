@@ -14,7 +14,7 @@ MEMBERS=(
 	"Jonas Anansi (Đoàn Ngọc Khánh Quan)"
 	"Dana Difilipantonio"
 )
-LINK="${1:-}"   # the itch.io page; left out of the email when empty
+LINK="${1:-https://tonasthesecond.itch.io/literally-just-flappy-bird}"   # itch.io page; pass "" to leave it out
 
 CONTROLS_DESKTOP="Space, W, Up arrow or left click to flap"
 CONTROLS_MOBILE="Tap to flap"
