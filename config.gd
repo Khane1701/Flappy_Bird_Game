@@ -380,7 +380,7 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 # from the core outward through each.
 const OVERLORD_PODS = [
 	Vector2(-24, 0), Vector2(24, 0),
-	Vector2(-11.8, -14.3), Vector2(11.8, -14.3), Vector2(-11.8, 14.3), Vector2(11.8, 14.3),
+	Vector2(-12.4, -14.3), Vector2(11.8, -14.3), Vector2(-11.8, 14.3), Vector2(11.8, 14.3),
 ]
 const BOSSES = {
 	"mothership":
