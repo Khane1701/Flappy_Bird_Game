@@ -303,6 +303,11 @@ const BOSS_ORDER = ["mothership", "overlord", "pipe_king"]
 #            left at `speed` px/s until its centre reaches x = `reach`, and eases back
 #   wall     `count` full-height walls of bullets, `interval` s apart: one every `spacing` px,
 #            except a `gap` px opening at a random height (fly through it, like a pipe)
+#   pipes    `count` pipe pairs, `interval` s apart, launched from the boss with a `gap` px
+#            opening at a random height. They scroll like normal pipes and can be shot apart.
+#   crusher  a pipe pair closes in from the top and bottom on the bird's column over `warn` s,
+#            leaving a `gap` px opening at a random height, holds for `time` s, then pulls out
+# Normal pipes stop spawning during boss fights.
 const BOSSES = {
 	"mothership":
 	{
@@ -396,12 +401,14 @@ const BOSSES = {
 		max_minions = 4,
 		attacks =
 		[
-			{kind = "wall", count = 1, interval = 0.0, gap = 200.0, spacing = 42.0, speed = 300.0},
+			{kind = "pipes", count = 3, interval = 0.9, gap = 220.0},
 			{kind = "spread", shots = [-30.0, -15.0, 0.0, 15.0, 30.0], aim = true, speed = 400.0},
-			{kind = "wall", count = 3, interval = 0.9, gap = 190.0, spacing = 42.0, speed = 320.0},
+			{kind = "crusher", warn = 1.0, time = 0.6, gap = 200.0},
+			{kind = "wall", count = 2, interval = 0.7, gap = 190.0, spacing = 42.0, speed = 320.0},
 			{kind = "summon", type = "diver", count = 3},
+			{kind = "pipes", count = 4, interval = 0.6, gap = 200.0},
 			{kind = "burst", count = 6, interval = 0.12, speed = 540.0},
-			{kind = "wall", count = 2, interval = 0.5, gap = 180.0, spacing = 42.0, speed = 380.0},
+			{kind = "crusher", warn = 0.8, time = 0.6, gap = 190.0},
 			{kind = "charge", windup = 0.6, track = 280.0, speed = 900.0, reach = 180.0},
 		],
 	},

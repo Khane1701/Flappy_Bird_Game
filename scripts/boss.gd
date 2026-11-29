@@ -8,8 +8,10 @@ extends "res://scripts/enemy.gd"
 
 signal hp_changed(hp, max_hp)
 signal summon(type_name, count, pos)   # waves.gd spawns the minions
+signal pipe(x, y, gap)                 # main's pipes.gd spawns a scrolling pipe pair
 
 const BEAM = preload("res://scripts/effects/beam.gd")
+const PIPE = preload("res://scenes/pipe.tscn")
 
 var max_hp : int = 1
 var _sweep : float = 0.0
@@ -85,6 +87,11 @@ func _attack(a: Dictionary):
 		"wall":
 			for i in a.count:
 				_queue.append([i * a.interval, func(): _wall(a)])
+		"pipes":
+			for i in a.count:
+				_queue.append([i * a.interval, func(): pipe.emit(global_position.x - 40.0 * scale.x, _gap_y(a.gap), a.gap)])
+		"crusher":
+			_crusher(a)
 
 func _start_move(a: Dictionary):
 	_move = a
@@ -135,6 +142,27 @@ func _aim() -> Vector2:
 	if is_instance_valid(target) and target.global_position.x < global_position.x:
 		return global_position.direction_to(target.global_position)
 	return Vector2.LEFT
+
+# A random gap height that fits in the play area.
+func _gap_y(gap: float) -> float:
+	var height : float = get_parent().play_height
+	return randf_range(gap / 2 + 40.0, height - gap / 2 - 40.0)
+
+# A pipe pair closes in from the top and bottom on the bird's column, holds, then pulls out.
+func _crusher(a: Dictionary):
+	var p = PIPE.instantiate()
+	p.gap = a.gap
+	var x = target.global_position.x if is_instance_valid(target) else 100.0
+	p.position = get_parent().to_local(Vector2(x, _gap_y(a.gap)))
+	get_parent().add_child(p)
+	var open = get_viewport_rect().size.y   # halves start off screen
+	p.set_opening(open)
+	var t = p.create_tween()
+	t.tween_method(p.set_opening, open, a.gap / 2, a.warn).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_interval(a.time)
+	t.tween_method(p.set_opening, a.gap / 2, open, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(p.queue_free)
+	Audio.play("pipe_hit")
 
 # A column of bullets down the whole play area with one gap, at a random height.
 func _wall(a: Dictionary):

@@ -53,6 +53,7 @@ func _ready():
 	$waves.fire.connect($lasers.fire_enemy)
 	$waves.boss_hp.connect($hud.set_boss)
 	$waves.boss_progress.connect($hud.set_boss_progress)
+	$waves.pipe.connect($pipes.spawn_at)
 	combo.changed.connect(_on_combo_changed)
 	bird.hurt.connect(damage)
 	bird.get_node("gun").fired.connect($lasers.fire_player)
@@ -279,6 +280,7 @@ func _on_music_drop():
 		$waves.start_next_wave()
 
 func _on_wave_started(n: int, boss_name: String):
+	$pipes.auto_spawn = boss_name == ""   # bosses bring their own pipes
 	if boss_name != "":
 		$hud.banner(Config.BOSS_BANNER % boss_name)
 		quips.event("boss", boss_name)

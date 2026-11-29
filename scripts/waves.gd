@@ -12,6 +12,7 @@ signal enemy_killed(pos, type)           # type: the ENEMY_TYPES / BOSSES entry
 signal boss_hp(boss_name, hp, max_hp)
 signal boss_progress(fraction, boss_name)   # 0..1 toward the next boss wave
 signal fire(pos, velocity)
+signal pipe(x, y, gap)   # a boss spits out a pipe pair (main hands it to pipes.gd)
 
 const BOSS_SCRIPT = preload("res://scripts/boss.gd")
 
@@ -141,6 +142,7 @@ func _spawn_boss():
 	_setup(e, b, slot, slot + Vector2(width / 2, 0), b.hp)
 	e.hp_changed.connect(func(hp, max_hp): boss_hp.emit(b.name, hp, max_hp))
 	e.summon.connect(_on_summon.bind(b.get("max_minions", 4)))
+	e.pipe.connect(pipe.emit)
 	boss_hp.emit(b.name, e.hp, e.hp)
 
 func _on_summon(type_name: String, count: int, from: Vector2, max_minions: int):
