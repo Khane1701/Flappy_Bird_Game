@@ -498,6 +498,7 @@ const ENEMY_WANDER: Vector2 = Vector2(14, 10)  # idle drift around the formation
 # New pickup of an existing type = new entry here. New type = new function there.
 #   chance           chance a killed enemy drops this one (rolled per pickup, at most one
 #                    drop per kill); also its weight for the timed spawns
+#   last_life_mult   optional: chance x this while the bird has 1 life left
 #   text             floats up when collected
 #   letter / color   look of the placeholder diamond
 #   sprite           optional texture path; replaces the diamond
@@ -507,7 +508,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "triple",
 		duration = 12.0,
-		chance = 0.04,
+		chance = 0.03,
 		text = "TRIPLE SHOT",
 		letter = "3",
 		color = Color(1, 0.55, 0.2),
@@ -518,7 +519,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "big",
 		duration = 12.0,
-		chance = 0.04,
+		chance = 0.03,
 		text = "BIG GUN",
 		letter = "B",
 		color = Color(1, 0.3, 0.55),
@@ -529,7 +530,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "flowy",
 		duration = 12.0,
-		chance = 0.04,
+		chance = 0.03,
 		text = "WAVE BEAM",
 		letter = "~",
 		color = Color(0.3, 0.95, 1),
@@ -539,7 +540,7 @@ const PICKUPS = {
 	{
 		type = "rapid_fire",
 		factor = 0.75,
-		chance = 0.04,
+		chance = 0.03,
 		text = "FIRE RATE UP",
 		letter = "R",
 		color = Color(1, 0.85, 0.2),
@@ -548,7 +549,8 @@ const PICKUPS = {
 	"extra_life":
 	{
 		type = "extra_life",
-		chance = 0.02,
+		chance = 0.015,
+		last_life_mult = 1.5,  # chance x this while the bird is on its last life
 		text = "+1 LIFE",
 		letter = "+",
 		color = Color(1, 0.45, 0.6),
@@ -562,7 +564,7 @@ const PICKUPS = {
 		duration = 12.0,
 		radius = 44.0,
 		contact_cooldown = 0.6,
-		chance = 0.04,
+		chance = 0.03,
 		text = "SHIELD",
 		letter = "S",
 		color = Color(0.45, 0.8, 1),
@@ -580,7 +582,7 @@ const PICKUPS = {
 		max_angle = 55.0,
 		damage = 2,
 		bullet_color = Color(1, 1, 1),
-		chance = 0.04,
+		chance = 0.03,
 		text = "PADDLE",
 		letter = "P",
 		color = Color(0.9, 0.9, 1),
@@ -590,14 +592,14 @@ const PICKUPS = {
 	{
 		type = "invincible",
 		duration = 6.0,
-		chance = 0.02,
+		chance = 0.015,
 		text = "INVINCIBLE",
 		letter = "*",
 		color = Color(1, 0.9, 0.4),
 		sprite = "",
 	},
 }
-const PICKUP_SPAWN_DELAY: float = 6.0
+const PICKUP_SPAWN_DELAY: float = 7.0
 const PICKUP_SPEED: float = 180.0
 
 # --- Audio ------------------------------------------------------------------

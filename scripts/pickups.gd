@@ -7,6 +7,7 @@ signal collected(kind)
 
 @export var pickup_scene : PackedScene
 var play_height : float = 768.0   # set by main: top of the ground
+var lives : int = 0                # set by main: bird lives, for `last_life_mult`
 var _timer : Timer
 
 func _ready():
@@ -29,7 +30,7 @@ func try_drop(pos: Vector2):
 	var kinds = Config.PICKUPS.keys()
 	kinds.shuffle()
 	for k in kinds:
-		if randf() < Config.PICKUPS[k].get("chance", 0.0):
+		if randf() < _chance(k):
 			spawn(pos, k)
 			return
 
@@ -44,10 +45,15 @@ func spawn(pos: Vector2, kind: String = _random_kind()):
 func _random_kind() -> String:
 	var total = 0.0
 	for k in Config.PICKUPS:
-		total += Config.PICKUPS[k].get("chance", 0.0)
+		total += _chance(k)
 	var r = randf() * total
 	for k in Config.PICKUPS:
-		r -= Config.PICKUPS[k].get("chance", 0.0)
+		r -= _chance(k)
 		if r <= 0.0:
 			return k
 	return Config.PICKUPS.keys()[0]
+
+func _chance(kind: String) -> float:
+	var cfg : Dictionary = Config.PICKUPS[kind]
+	var c : float = cfg.get("chance", 0.0)
+	return c * cfg.get("last_life_mult", 1.0) if lives == 1 else c

@@ -62,6 +62,7 @@ func _ready():
 	bird.hurt.connect(damage)
 	bird.get_node("gun").fired.connect($lasers.fire_player)
 	bird.get_node("lives").changed.connect($hud.set_lives)
+	bird.get_node("lives").changed.connect(func(n): $pickups.lives = n)
 	bird.get_node("lives").died.connect(die)
 	bird.get_node("powerups").status_changed.connect($hud.set_status)
 	$ground.hit.connect(_on_ground_hit)
