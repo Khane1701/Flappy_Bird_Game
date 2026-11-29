@@ -57,7 +57,7 @@ func _physics_process(delta):
 # Every attack is announced: the boss flashes bright for Config.BOSS_TELEGRAPH s first.
 func _telegraph(delta):
 	_tell -= delta
-	var lit = 1.0 + 0.9 * (0.5 + 0.5 * sin(_tell * 40.0))
+	var lit = 1.0 + Config.BOSS_FLASH * (0.5 + 0.5 * sin(_tell * 40.0))
 	$Sprite2D.self_modulate = Color(lit, lit, lit)
 	if _tell <= 0.0:
 		$Sprite2D.self_modulate = Color.WHITE
@@ -223,4 +223,4 @@ func take_hit(damage: int = 1):
 	hp_changed.emit(max(hp, 0), max_hp)
 	if not _raging and hp > 0 and hp <= max_hp * type.rage_at:
 		_raging = true
-		$Sprite2D.modulate = type.rage_tint
+		$Sprite2D.modulate = Color.WHITE.lerp(type.rage_tint, Config.BOSS_RAGE_TINT)

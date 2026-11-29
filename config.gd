@@ -348,6 +348,8 @@ const DEBUG_BOSS: String = ""
 # in a row), so every boss shows up once per lap.
 const BOSS_POOL = ["mothership", "overlord", "pipe_king"]
 const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
+const BOSS_FLASH: float = 0.45     # telegraph flash brightness (0 = none, 0.9 = blown out)
+const BOSS_RAGE_TINT: float = 0.45  # how strongly `rage_tint` colors a raging boss (0..1)
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
 # its `attacks` in order, waiting `pause` [min, max] s between them. Before each attack it
