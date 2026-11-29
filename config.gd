@@ -142,7 +142,7 @@ const QUIP_PENDING_TIME: float = 4.0  # a fixed line that has to wait is dropped
 const QUIP_MAX_WIDTH: float = 280.0
 const QUIP_FONT_SIZE: int = 20
 
-# Floating text on pickup (each PICKUPS entry's `text`).
+# Floating text on pickup (each PICKUPS entry's `name`).
 const POPUP_RISE: float = 70.0  # px it drifts up
 const POPUP_TIME: float = 0.9  # seconds until gone
 const POPUP_FONT_SIZE: int = 24
@@ -373,7 +373,7 @@ const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
 const BOSSES = {
 	"mothership":
 	{
-		name = "MOTHERSHIP",
+		name = "THE MOTHERSHIP",
 		hp = 40,
 		hp_growth = 1.5,
 		points = 20,
@@ -494,7 +494,8 @@ const ENEMY_WANDER: Vector2 = Vector2(14, 10)  # idle drift around the formation
 #   chance           chance a killed enemy drops this one (rolled per pickup, at most one
 #                    drop per kill); also its weight for the timed spawns
 #   last_life_mult   optional: chance x this while the bird has 1 life left
-#   text             floats up when collected
+#   name             what the player sees: floats up when collected, and labels the effect's
+#                    timer in the HUD (keep the key matching the art file, not this)
 #   letter / color   look of the placeholder diamond (drawn art: "<name>.png")
 const PICKUPS = {
 	"triple":
@@ -503,7 +504,7 @@ const PICKUPS = {
 		weapon = "triple",
 		duration = 12.0,
 		chance = 0.03,
-		text = "TRIPLE SHOT",
+		name = "TRIPLE SHOT",
 		letter = "3",
 		color = Color(1, 0.55, 0.2),
 	},
@@ -513,7 +514,7 @@ const PICKUPS = {
 		weapon = "big",
 		duration = 12.0,
 		chance = 0.03,
-		text = "BIG GUN",
+		name = "BIG GUN",
 		letter = "B",
 		color = Color(1, 0.3, 0.55),
 	},
@@ -523,7 +524,7 @@ const PICKUPS = {
 		weapon = "flowy",
 		duration = 12.0,
 		chance = 0.03,
-		text = "WAVE BEAM",
+		name = "WAVE BEAM",
 		letter = "~",
 		color = Color(0.3, 0.95, 1),
 	},
@@ -532,7 +533,7 @@ const PICKUPS = {
 		type = "rapid_fire",
 		factor = 0.75,
 		chance = 0.03,
-		text = "FIRE RATE UP",
+		name = "FIRE RATE UP",
 		letter = "R",
 		color = Color(1, 0.85, 0.2),
 	},
@@ -541,7 +542,7 @@ const PICKUPS = {
 		type = "extra_life",
 		chance = 0.015,
 		last_life_mult = 1.5,  # chance x this while the bird is on its last life
-		text = "+1 LIFE",
+		name = "+1 LIFE",
 		letter = "+",
 		color = Color(1, 0.45, 0.6),
 	},
@@ -554,7 +555,7 @@ const PICKUPS = {
 		radius = 44.0,
 		contact_cooldown = 0.6,
 		chance = 0.03,
-		text = "SHIELD",
+		name = "SHIELD",
 		letter = "S",
 		color = Color(0.45, 0.8, 1),
 	},
@@ -571,7 +572,7 @@ const PICKUPS = {
 		damage = 2,
 		bullet_color = Color(1, 1, 1),
 		chance = 0.03,
-		text = "PADDLE",
+		name = "PADDLE",
 		letter = "P",
 		color = Color(0.9, 0.9, 1),
 	},
@@ -580,7 +581,7 @@ const PICKUPS = {
 		type = "invincible",
 		duration = 6.0,
 		chance = 0.015,
-		text = "INVINCIBLE",
+		name = "INVINCIBLE",
 		letter = "*",
 		color = Color(1, 0.9, 0.4),
 	},

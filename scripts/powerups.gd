@@ -17,6 +17,7 @@ var _shield : Node = null
 var _reflector : Node = null
 var _invincible_left : float = 0.0
 var _status : String = ""
+var _names = {}   # pickup type -> `name` of the last one applied, for the HUD status
 
 func reset():
 	for n in [_shield, _reflector]:
@@ -35,6 +36,7 @@ func protected() -> bool:
 func apply(kind: String):
 	var cfg : Dictionary = Config.PICKUPS[kind]
 	var handler = "_apply_" + cfg.type
+	_names[cfg.type] = cfg.get("name", kind.to_upper())
 	if has_method(handler):
 		call(handler, cfg)
 	else:
@@ -82,13 +84,13 @@ func _physics_process(delta):
 func _describe() -> String:
 	var parts = []
 	if gun.weapon != "single":
-		parts.append(gun.weapon.to_upper() + (" %ds" % ceil(gun.weapon_left) if gun.weapon_left > 0.0 else ""))
+		parts.append(_names.get("weapon", gun.weapon.to_upper()) + (" %ds" % ceil(gun.weapon_left) if gun.weapon_left > 0.0 else ""))
 	if is_instance_valid(_shield):
-		parts.append("SHIELD %d HP %ds" % [_shield.hp, ceil(_shield.time_left)])
+		parts.append("%s %d HP %ds" % [_names.shield, _shield.hp, ceil(_shield.time_left)])
 	if is_instance_valid(_reflector):
-		parts.append("PADDLE %ds" % ceil(_reflector.time_left))
+		parts.append("%s %ds" % [_names.reflector, ceil(_reflector.time_left)])
 	if _invincible_left > 0.0:
-		parts.append("INVINCIBLE %ds" % ceil(_invincible_left))
+		parts.append("%s %ds" % [_names.invincible, ceil(_invincible_left)])
 	return "\n".join(parts)
 
 func _set_status(text: String):

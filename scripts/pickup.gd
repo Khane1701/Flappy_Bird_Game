@@ -31,6 +31,6 @@ func _physics_process(delta):
 func _on_area_entered(_area):
 	var cfg : Dictionary = Config.PICKUPS[kind]
 	Audio.play("pickup")
-	Fx.float_text(get_parent(), global_position, cfg.get("text", kind.to_upper()), cfg.color)
+	Fx.float_text(get_parent(), global_position, cfg.get("name", kind.to_upper()), cfg.color)
 	collected.emit(kind)
 	queue_free()
