@@ -54,6 +54,12 @@ rm -f "$OUT/$ZIP_NAME"
 (cd "$WEB" && zip -qr9 "../../$OUT/$ZIP_NAME" .)   # contents at the top level, not in a folder
 unzip -l "$OUT/$ZIP_NAME" | grep -q " index.html$" || { echo "index.html is not at the ZIP's top level"; exit 1; }
 
+# Only the export's own files may be in the ZIP, and no dev files packed into index.pck.
+EXTRA=$(unzip -Z1 "$OUT/$ZIP_NAME" | grep -vxE 'index\.(html|js|wasm|pck|png|icon\.png|apple-touch-icon\.png|audio\.worklet\.js|audio\.position\.worklet\.js)' || true)
+[[ -z "$EXTRA" ]] || { echo "Unexpected files in the ZIP:"; echo "$EXTRA"; exit 1; }
+LEAKED=$(strings -n 4 "$WEB/index.pck" | grep -oiE '[^ ]*(\.git|\.claude|CLAUDE\.md|AGENTS\.md|README\.md|\.aseprite|\.sh|server/|build/|\.dev\.vars)\b' | sort -u || true)
+[[ -z "$LEAKED" ]] || { echo "Dev files packed into index.pck (add them to the Web preset's exclude filter):"; echo "$LEAKED"; exit 1; }
+
 # ---- Email ----------------------------------------------------------------
 bullets() { for x in "$@"; do echo "- $x"; done; }
 
