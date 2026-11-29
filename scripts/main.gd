@@ -25,7 +25,6 @@ var state : State = State.READY
 var score : int = 0
 var scroll : int = 0
 var retries : int = 0
-var pipes_passed : int = 0
 var rigged : bool = false   # classic: flap input is ignored (see Config.RIGGED_PIPE)
 var heard_drop : bool = false   # shooter: wave 1 waits for the music drop until it has played once
 
@@ -102,7 +101,6 @@ func _update_music():
 
 func new_game():
 	scroll = 0
-	pipes_passed = 0
 	rigged = false
 	$pipes.layout = Config.CLASSIC_PIPES if mode == Mode.CLASSIC else []
 	$ground.position.x = 0
@@ -245,7 +243,6 @@ func _check_rig():
 	rigged = p != null and p.position.x - bird.position.x <= Config.RIGGED_DISTANCE
 
 func _on_pipe_scored():
-	pipes_passed += 1
 	if mode == Mode.CLASSIC:
 		add_score(Config.POINTS_PIPE)
 
