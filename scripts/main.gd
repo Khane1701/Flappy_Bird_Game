@@ -38,6 +38,7 @@ var leaderboard = preload("res://scripts/leaderboard.gd").new()
 var run_started_ms : int = 0
 
 func _ready():
+	Sprites.warm()
 	move_child($lasers, $waves.get_index())   # bullets draw behind enemies (and the bird)
 	var ground_top = screen_size.y - $ground/Sprite2D.texture.get_height()
 	$pipes.center_y = ground_top / 2

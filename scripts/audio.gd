@@ -30,6 +30,14 @@ func _ready():
 	_music.bus = "Music"
 	_music.finished.connect(_on_music_finished)
 	add_child(_music)
+	_warm()
+
+# Loads every sound and track up front: a first-time load mid-run stalls a frame on web.
+func _warm():
+	for table in [Config.SFX, Config.MUSIC]:
+		for entry in table.values():
+			for path in (entry if entry is Array else [entry]):
+				_load_path(path)
 
 func play(sound: String):
 	var stream = _load(Config.SFX, sound)

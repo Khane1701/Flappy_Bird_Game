@@ -3,6 +3,15 @@ class_name Sprites
 # Art is found by name: Config.ART_DIR + name + ".png" (see the Sprites section of config.gd).
 # A missing file keeps the placeholder, so art can be dropped in one piece at a time.
 
+static var _warm : Array[Texture2D] = []
+
+# Loads every drawn PNG once, at launch, and keeps it loaded, so the first enemy, boss or
+# pickup of a kind doesn't stall a frame loading its art (noticeable on web and phones).
+static func warm():
+	for f in ResourceLoader.list_directory(Config.ART_DIR):
+		if f.ends_with(".png"):
+			_warm.append(load(Config.ART_DIR + f))
+
 # Path of the drawn art called `name`, or "" if there is none yet.
 static func find(name: String) -> String:
 	var path = Config.ART_DIR + name + ".png"
