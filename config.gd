@@ -580,7 +580,7 @@ const PICKUPS = {
 	"extra_life":
 	{
 		type = "extra_life",
-		chance = 0.02,
+		chance = 0.03,
 		last_life_mult = 1.5,  # chance x this while the bird is on its last life
 		name = "+1 LIFE",
 		letter = "+",
