@@ -349,8 +349,8 @@ const DEBUG_BOSS: String = ""
 # in a row), so every boss shows up once per lap.
 const BOSS_POOL = ["mothership", "overlord", "pipe_king"]
 const BOSS_TELEGRAPH: float = 0.5  # s a boss flashes before each attack
-const BOSS_FLASH: float = 0.45     # telegraph flash brightness (0 = none, 0.9 = blown out)
-const BOSS_RAGE_TINT: float = 0.45  # how strongly `rage_tint` colors a raging boss (0..1)
+const BOSS_FLASH: float = 0.45  # telegraph flash brightness (0 = none, 0.9 = blown out)
+const BOSS_RAGE_TINT: float = 0.25  # how strongly `rage_tint` colors a raging boss (0..1)
 
 # A boss is one big enemy with an hp bar. It sweeps up and down near the right edge and runs
 # its `attacks` in order, waiting `pause` [min, max] s between them. Before each attack it
@@ -382,8 +382,12 @@ const BOSS_RAGE_TINT: float = 0.45  # how strongly `rage_tint` colors a raging b
 # the side cannons and the centres of the four corner pods. Its beams fire
 # from the core outward through each.
 const OVERLORD_PODS = [
-	Vector2(-24, 0), Vector2(24, 0),
-	Vector2(-12.4, -14.3), Vector2(11.8, -14.3), Vector2(-11.8, 14.3), Vector2(11.8, 14.3),
+	Vector2(-24, 0),
+	Vector2(24, 0),
+	Vector2(-12.4, -14.3),
+	Vector2(11.8, -14.3),
+	Vector2(-11.8, 14.3),
+	Vector2(11.8, 14.3),
 ]
 const BOSSES = {
 	"mothership":
@@ -439,12 +443,17 @@ const BOSSES = {
 				kind = "beam",
 				warn = 1.3,
 				time = 0.7,
-				width = 28.0,
+				width = 25.0,
 				track = 220.0,
 				color = Color(1, 0.3, 0.9),
 				pods = OVERLORD_PODS,
 			},
-			{kind = "spread", shots = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0], aim = true, speed = 330.0},
+			{
+				kind = "spread",
+				shots = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0],
+				aim = true,
+				speed = 330.0
+			},
 			{
 				kind = "charge",
 				windup = 1.3,
@@ -534,7 +543,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "triple",
 		duration = 12.0,
-		chance = 0.03,
+		chance = 0.04,
 		name = "TRIPLE SHOT",
 		letter = "3",
 		color = Color(1, 0.55, 0.2),
@@ -544,7 +553,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "big",
 		duration = 12.0,
-		chance = 0.03,
+		chance = 0.04,
 		name = "BIG GUN",
 		letter = "B",
 		color = Color(1, 0.3, 0.55),
@@ -554,7 +563,7 @@ const PICKUPS = {
 		type = "weapon",
 		weapon = "flowy",
 		duration = 12.0,
-		chance = 0.03,
+		chance = 0.04,
 		name = "WAVE BEAM",
 		letter = "~",
 		color = Color(0.3, 0.95, 1),
@@ -563,7 +572,7 @@ const PICKUPS = {
 	{
 		type = "rapid_fire",
 		factor = 0.75,
-		chance = 0.03,
+		chance = 0.04,
 		name = "FIRE RATE UP",
 		letter = "R",
 		color = Color(1, 0.85, 0.2),
@@ -571,7 +580,7 @@ const PICKUPS = {
 	"extra_life":
 	{
 		type = "extra_life",
-		chance = 0.015,
+		chance = 0.02,
 		last_life_mult = 1.5,  # chance x this while the bird is on its last life
 		name = "+1 LIFE",
 		letter = "+",
@@ -585,7 +594,7 @@ const PICKUPS = {
 		duration = 12.0,
 		radius = 44.0,
 		contact_cooldown = 0.6,
-		chance = 0.03,
+		chance = 0.04,
 		name = "SHIELD",
 		letter = "S",
 		color = Color(0.45, 0.8, 1),
@@ -602,7 +611,7 @@ const PICKUPS = {
 		max_angle = 55.0,
 		damage = 2,
 		bullet_color = Color(1, 1, 1),
-		chance = 0.03,
+		chance = 0.04,
 		name = "PADDLE",
 		letter = "P",
 		color = Color(0.9, 0.9, 1),
@@ -611,7 +620,7 @@ const PICKUPS = {
 	{
 		type = "invincible",
 		duration = 6.0,
-		chance = 0.015,
+		chance = 0.02,
 		name = "INVINCIBLE",
 		letter = "*",
 		color = Color(1, 0.9, 0.4),
